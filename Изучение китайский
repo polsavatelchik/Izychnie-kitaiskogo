@@ -1,0 +1,2883 @@
+
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  HSK Academy — Interactive Chinese (HSK 1–9) & English (CEFR A1–C2) Platform
+  Author: Тимур Оч (Timur Och)
+  Copyright: © 2026 HSK Academy. Тимур Оч. Все права защищены.
+  All rights reserved. Unauthorized copying or redistribution is prohibited.
+  =============================================================================
+-->
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Тимур Оч" />
+  <meta name="copyright" content="© 2026 HSK Academy. Тимур Оч. Все права защищены." />
+  <meta name="description" content="HSK Academy — интерактивная образовательная платформа для изучения китайского языка (HSK 1–9) и английского языка (CEFR A1–C2)." />
+  <title>HSK Academy — Chinese & English Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — LIGHT & DARK THEMES (Duolingo × Apple × Notion)
+       ===================================================================== */
+    :root {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --surface-2: #F1F3F5;
+      --surface-hover: #ECEEF2;
+      --text: #111111;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --accent: #DC2626;
+      --accent-hover: #B91C1C;
+      --accent-soft: #FEF2F2;
+      --accent-text: #FFFFFF;
+      --success: #16A34A;
+      --success-soft: #F0FDF4;
+      --warning: #D97706;
+      --warning-soft: #FFFBEB;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --en-accent: #1D4ED8;
+      --en-soft: #EFF6FF;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.12);
+      --radius-sm: 10px;
+      --radius: 16px;
+      --radius-lg: 20px;
+      --sidebar-w: 264px;
+      --topbar-h: 64px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+      --font-zh: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B0B0D;
+      --surface: #141417;
+      --surface-2: #1C1C21;
+      --surface-hover: #24242B;
+      --text: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border: #27272A;
+      --border-strong: #3F3F46;
+      --accent: #EF4444;
+      --accent-hover: #DC2626;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --info: #3B82F6;
+      --info-soft: rgba(59, 130, 246, 0.14);
+      --en-accent: #60A5FA;
+      --en-soft: rgba(59, 130, 246, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .zh { font-family: var(--font-zh); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-select { user-select: none; -webkit-user-select: none; }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 60;
+      transition: transform 0.25s ease, background 0.22s ease;
+    }
+
+    .sidebar-brand {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      font-family: var(--font-zh);
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.28);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: all 0.16s ease;
+      min-height: 40px;
+    }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-item.active svg { opacity: 1; stroke: var(--accent); }
+    .nav-item.en-active {
+      background: var(--en-soft);
+      color: var(--en-accent);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 55;
+      backdrop-filter: blur(2px);
+    }
+
+    /* Main Area */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hamburger {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 380px;
+      width: 100%;
+    }
+    .search-box input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+      transition: all 0.16s ease;
+    }
+    .search-box input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 80;
+      display: none;
+      padding: 6px;
+    }
+    .search-dropdown.open { display: block; }
+    .search-result {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .search-result:hover { background: var(--surface-2); }
+    .search-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .stat-pill.xp { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+    .stat-pill.streak { color: var(--warning); background: var(--warning-soft); border-color: transparent; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 30px;
+    }
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main Content Container */
+    .content {
+      flex: 1;
+      padding: 24px 28px 36px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+    .page-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin: 4px 0 0;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      border-color: var(--border-strong);
+    }
+
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      min-height: 40px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-en { background: var(--en-accent); color: #fff; }
+    .btn-en:hover { filter: brightness(0.92); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-hover); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: #DC2626; color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; min-height: 34px; border-radius: 10px; }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+    }
+    .badge-red { background: var(--accent-soft); color: var(--accent); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-blue { background: var(--en-soft); color: var(--en-accent); }
+    .badge-amber { background: var(--warning-soft); color: var(--warning); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 36px;
+    }
+    .pill:hover { background: var(--surface-2); }
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .pill.en.active {
+      background: var(--en-accent);
+      border-color: var(--en-accent);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .progress-fill.green { background: var(--success); }
+    .progress-fill.blue { background: var(--en-accent); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--surface-2); color: var(--text); }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .tab-btn.en.active { background: var(--en-soft); color: var(--en-accent); }
+
+    /* 3D Flashcard */
+    .flashcard-stage {
+      perspective: 1200px;
+      max-width: 520px;
+      margin: 0 auto 20px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .flashcard-inner.flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .flashcard-back { transform: rotateY(180deg); }
+
+    /* Character Canvas Pad */
+    .canvas-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+      border-radius: 16px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      overflow: hidden;
+      touch-action: none;
+    }
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Calendar Grid */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+    .cal-cell.active { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(220,38,38,0.25); }
+    .cal-cell.today { outline: 2px solid var(--accent); color: var(--text); font-weight: 800; }
+    .cal-cell.head { background: transparent; font-size: 11px; color: var(--text-muted); aspect-ratio: auto; padding-bottom: 4px; }
+
+    /* Inputs & Tables */
+    input[type="text"], input[type="date"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { font-weight: 700; color: var(--text-secondary); background: var(--surface-2); font-size: 12.5px; }
+
+    /* Pinyin Buttons */
+    .pinyin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 8px;
+    }
+    .pinyin-tile {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+    .pinyin-tile:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    /* Exam Question Grid */
+    .q-num-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 6px;
+    }
+    .q-num {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .q-num.answered { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .q-num.current { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .q-num.flagged { box-shadow: inset 0 0 0 2px var(--warning); }
+
+    /* Modal & Toast */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      animation: fadeUp 0.2s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 150;
+      pointer-events: none;
+    }
+    .toast {
+      background: #111111;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      max-width: 340px;
+      animation: fadeUp 0.22s ease;
+    }
+    [data-theme="dark"] .toast { background: #F8FAFC; color: #111111; }
+
+    /* Footer */
+    .site-footer {
+      margin-top: auto;
+      padding: 18px 28px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      margin-bottom: 18px;
+    }
+
+    .word-tile {
+      display: inline-flex;
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      margin: 4px;
+      transition: all 0.14s ease;
+    }
+    .word-tile:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .word-tile.used { opacity: 0.4; pointer-events: none; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .main-wrap { margin-left: 0; }
+      .hamburger { display: inline-flex; }
+      .content { padding: 18px 14px 28px; }
+      .site-footer { padding: 14px; }
+      .stat-pill.hide-sm { display: none; }
+    }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .topbar { padding: 0 12px; gap: 8px; }
+      .search-box { max-width: 160px; }
+      .lang-btn { padding: 4px 6px; font-size: 11px; }
+      .page-title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop for mobile sidebar -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- SIDEBAR (Exact 14 Items) -->
+    <aside class="sidebar no-select" id="sidebar">
+      <div class="sidebar-brand" id="brandBanner" onclick="navigate('home')" title="HSK Academy — Тимур Оч">
+        <div class="brand-logo">学</div>
+        <div class="brand-text">
+          <strong>HSK Academy</strong>
+          <span data-i18n="brand_sub">Китайский · Английский</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <span>© 2026 Тимур Оч</span>
+        <button class="btn btn-sm btn-secondary" style="padding:3px 8px;min-height:26px;font-size:11px;" onclick="openCopyrightModal()" data-i18n="copyright_btn">Права</button>
+      </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrap">
+      <!-- TOPBAR -->
+      <header class="topbar no-select">
+        <div class="topbar-left">
+          <button class="hamburger" id="menuBtn" onclick="toggleSidebar()" aria-label="Menu">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="search-box">
+            <span class="search-icon">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            </span>
+            <input type="text" id="globalSearch" data-i18n-placeholder="search_ph" placeholder="Поиск..." autocomplete="off" />
+            <div class="search-dropdown" id="searchDropdown"></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="stat-pill xp tabular" id="topXp">⭐ 0 XP</span>
+          <span class="stat-pill streak tabular hide-sm" id="topStreak">🔥 1</span>
+          <button class="icon-btn" id="bellBtn" onclick="toggleNotificationsQuick()" title="Notifications">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+          <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">
+            <svg id="themeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn" data-lang="ru" onclick="setLanguage('ru')">🇷🇺 RU</button>
+            <button class="lang-btn" data-lang="zh" onclick="setLanguage('zh')">🇨🇳 中文</button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">🇬🇧 EN</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <main class="content" id="mainContent"></main>
+
+      <!-- FOOTER WITH AUTHOR & COPYRIGHT -->
+      <footer class="site-footer no-select" id="copyrightBanner">
+        <div id="footerCopyrightText">© 2026 HSK Academy. Сайт создал Тимур Оч. Все права защищены. Копирование без разрешения запрещено.</div>
+        <button class="btn btn-sm btn-outline" onclick="openCopyrightModal()" data-i18n="copyright_modal_title">Права и авторство</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    /* =========================================================================
+       © 2026 HSK Academy. Author: Тимур Оч (Timur Och). All rights reserved.
+       ========================================================================= */
+
+    // ---------------- SAFE STORAGE ----------------
+    const STORAGE_KEY = 'hsk_academy_v1_state';
+    const DEFAULT_STATE = {
+      lang: 'ru',
+      theme: 'light',
+      userName: 'Студент',
+      avatar: '🎓',
+      xp: 120,
+      streak: 3,
+      activeDays: [], // YYYY-MM-DD
+      dailyGoalMin: 20,
+      dailyGoalWords: 10,
+      todayMin: 10,
+      todayWords: 4,
+      speechRate: 0.9,
+      notifications: true,
+      unlimitedMode: false,
+      activeHskLevel: 1,
+      lastLessonId: 'hsk1-1',
+      completedLessons: [], // lesson ids
+      favoritesZhWords: ['你好', '谢谢'],
+      favoritesZhLessons: ['hsk1-1'],
+      flashcards: {}, // word -> { ease, interval, nextReview, reps, lapses }
+      mistakesZh: [], // { prompt, answer, explanation, source }
+      hskExamHistory: [],
+      achievements: ['first_visit'],
+      studyHistory: [], // { date, text, xp }
+      studyPlan: {
+        currentLevel: 0,
+        targetLevel: 3,
+        examDate: '2026-09-01',
+        dailyMin: 30,
+        newWords: 15,
+        includeEnglish: true,
+        doneTasks: {}
+      },
+      // INDEPENDENT ENGLISH ACADEMY STATE
+      englishProfile: 'A1',
+      englishCompletedLessons: [],
+      englishFavoritesWords: ['Hello', 'Coffee'],
+      englishFavoritesLessons: ['en-a1-1'],
+      englishExamHistory: [],
+      englishMistakes: [],
+      englishXp: 40
+    };
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seeded = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          seeded.activeDays = [todayISO()];
+          return seeded;
+        }
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Storage full or disabled
+      }
+    }
+
+    function addXP(amount, label, isEnglish = false) {
+      if (isEnglish) {
+        state.englishXp = (state.englishXp || 0) + amount;
+      } else {
+        state.xp = (state.xp || 0) + amount;
+      }
+      const today = todayISO();
+      if (!state.activeDays.includes(today)) {
+        state.activeDays.push(today);
+        state.streak = (state.streak || 0) + 1;
+      }
+      state.studyHistory.unshift({ date: today, text: label, xp: amount, lang: isEnglish ? 'en' : 'zh' });
+      state.studyHistory = state.studyHistory.slice(0, 40);
+      checkAchievements();
+      saveState();
+      updateTopBar();
+    }
+
+    function checkAchievements() {
+      const a = new Set(state.achievements || []);
+      if (state.completedLessons.length >= 1) a.add('first_lesson');
+      if (state.completedLessons.length >= 5) a.add('five_lessons');
+      if (state.streak >= 3) a.add('streak_3');
+      if (state.favoritesZhWords.length >= 5) a.add('vocab_5');
+      if (state.hskExamHistory.some(x => x.percent >= 60)) a.add('hsk_exam_pass');
+      if (state.englishCompletedLessons.length >= 1) a.add('en_explorer');
+      if (state.completedLessons.length >= 1 && state.englishCompletedLessons.length >= 1) a.add('bilingual');
+      state.achievements = Array.from(a);
+    }
+
+    // ---------------- SAFE SPEECH SYNTHESIS ----------------
+    function speak(text, langCode = 'zh-CN', rateOverride = null) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast(t('audio_unavailable'));
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = langCode;
+        u.rate = rateOverride || state.speechRate || 0.9;
+        const voices = window.speechSynthesis.getVoices();
+        const match = voices.find(v => v.lang.toLowerCase().startsWith(langCode.slice(0, 2).toLowerCase()));
+        if (match) u.voice = match;
+        u.onerror = () => showToast(t('audio_unavailable'));
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        showToast(t('audio_unavailable'));
+      }
+    }
+
+    // ---------------- TOAST & MODAL ----------------
+    function showToast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalCard').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+
+    // Subtle copyright copy warning on brand/copyright banners only
+    function attachCopyGuard(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        showToast(t('copy_warning'));
+      });
+    }
+
+    // ---------------- I18N DICTIONARY (RU / ZH / EN) ----------------
+    const I18N = {
+      ru: {
+        brand_sub: 'Китайский · Английский',
+        copyright_btn: 'Права',
+        copyright_modal_title: 'Права и авторство',
+        footer_copy: '© 2026 HSK Academy. Сайт создал Тимур Оч. Все права защищены. Копирование без разрешения запрещено.',
+        copy_warning: '© 2026 HSK Academy — контент защищён авторским правом (Тимур Оч).',
+        search_ph: 'Поиск: уроки, иероглифы, HSK, English...',
+        audio_unavailable: 'Озвучка недоступна на этом устройстве/браузере.',
+        nav_home: 'Главная',
+        nav_chinese: 'Китайский язык',
+        nav_hsk_levels: 'Уровни HSK',
+        nav_lessons: 'Уроки',
+        nav_characters: 'Иероглифы',
+        nav_pronunciation: 'Произношение',
+        nav_flashcards: 'Карточки',
+        nav_hsk_exams: 'Экзамены HSK',
+        nav_english: 'Английский язык',
+        nav_english_exams: 'Экзамены по английскому',
+        nav_study_plan: 'План обучения',
+        nav_progress: 'Мой прогресс',
+        nav_favorites: 'Избранное',
+        nav_settings: 'Настройки',
+        welcome: 'Добро пожаловать',
+        start_learning: 'Начать обучение',
+        continue_learning: 'Продолжить обучение',
+        overall_progress: 'Общий прогресс',
+        learned_chars: 'Изучено иероглифов',
+        completed_lessons: 'Пройдено уроков',
+        daily_goal: 'Ежедневная цель',
+        study_calendar: 'Календарь занятий',
+        achievements: 'Достижения и награды',
+        mistakes_mode: 'Повторение ошибок',
+        theory: 'Теория',
+        vocab: 'Новые слова',
+        chars: 'Иероглифы',
+        examples: 'Примеры',
+        grammar: 'Грамматика',
+        practice: 'Практика',
+        mini_test: 'Мини-тест',
+        btn_start_lesson: 'Начать урок',
+        btn_prev: 'Предыдущий урок',
+        btn_next: 'Следующий урок',
+        btn_skip: 'Пропустить урок',
+        btn_know: 'Я уже это знаю',
+        btn_review: 'Повторить материал',
+        btn_complete: 'Отметить как пройденный',
+        save_fav: 'В избранное',
+        saved_fav: 'В избранном',
+        know: 'Знаю',
+        dont_know: 'Не знаю',
+        later: 'Повторить позже',
+        listen: 'Слушать',
+        clear: 'Очистить',
+        undo: 'Отменить',
+        submit_exam: 'Завершить экзамен',
+        retake_exam: 'Пройти снова',
+        placement_test: 'Вступительный тест',
+        reset_progress: 'Сбросить прогресс',
+        unlimited_mode: 'Режим обучения без ограничений',
+        notifications: 'Уведомления о занятиях',
+        minutes: 'мин',
+        words: 'слов',
+        days: 'дн.',
+      },
+      zh: {
+        brand_sub: '汉语 · 英语学习平台',
+        copyright_btn: '版权',
+        copyright_modal_title: '版权与作者信息',
+        footer_copy: '© 2026 HSK Academy。由 Тимур Оч（Timur Och）创建。保留所有权利。未经授权禁止复制。',
+        copy_warning: '© 2026 HSK Academy — 内容受版权保护（Тимур Оч）。',
+        search_ph: '搜索：课程、汉字、HSK、英语...',
+        audio_unavailable: '当前设备或浏览器暂不支持语音朗读。',
+        nav_home: '首页',
+        nav_chinese: '中文学习',
+        nav_hsk_levels: 'HSK 等级',
+        nav_lessons: '课程',
+        nav_characters: '汉字字典',
+        nav_pronunciation: '发音训练',
+        nav_flashcards: '记忆卡片',
+        nav_hsk_exams: 'HSK 模拟考试',
+        nav_english: '英语学院',
+        nav_english_exams: '英语考试',
+        nav_study_plan: '学习计划',
+        nav_progress: '我的进度',
+        nav_favorites: '收藏夹',
+        nav_settings: '设置',
+        welcome: '欢迎回来',
+        start_learning: '开始学习',
+        continue_learning: '继续学习',
+        overall_progress: '总体进度',
+        learned_chars: '已学汉字',
+        completed_lessons: '已完成课程',
+        daily_goal: '每日目标',
+        study_calendar: '学习日历',
+        achievements: '成就与奖励',
+        mistakes_mode: '错题复习',
+        theory: '理论讲解',
+        vocab: '生词',
+        chars: '汉字',
+        examples: '例句',
+        grammar: '语法',
+        practice: '练习',
+        mini_test: '小测验',
+        btn_start_lesson: '开始课程',
+        btn_prev: '上一课',
+        btn_next: '下一课',
+        btn_skip: '跳过本课',
+        btn_know: '我已经会了',
+        btn_review: '复习内容',
+        btn_complete: '标记为已完成',
+        save_fav: '收藏',
+        saved_fav: '已收藏',
+        know: '认识',
+        dont_know: '不认识',
+        later: '稍后复习',
+        listen: '朗读',
+        clear: '清空',
+        undo: '撤销',
+        submit_exam: '提交考试',
+        retake_exam: '重新测试',
+        placement_test: '水平测试',
+        reset_progress: '重置进度',
+        unlimited_mode: '无限学习模式',
+        notifications: '每日学习提醒',
+        minutes: '分钟',
+        words: '词',
+        days: '天',
+      },
+      en: {
+        brand_sub: 'Chinese · English',
+        copyright_btn: 'Rights',
+        copyright_modal_title: 'Copyright & Attribution',
+        footer_copy: '© 2026 HSK Academy. Created by Timur Och (Тимур Оч). All rights reserved. Unauthorized copying is prohibited.',
+        copy_warning: '© 2026 HSK Academy — content is copyright protected (Timur Och).',
+        search_ph: 'Search: lessons, characters, HSK, English...',
+        audio_unavailable: 'Speech synthesis is unavailable on this browser/device.',
+        nav_home: 'Home',
+        nav_chinese: 'Chinese',
+        nav_hsk_levels: 'HSK Levels',
+        nav_lessons: 'Lessons',
+        nav_characters: 'Characters',
+        nav_pronunciation: 'Pronunciation',
+        nav_flashcards: 'Flashcards',
+        nav_hsk_exams: 'HSK Exams',
+        nav_english: 'English Academy',
+        nav_english_exams: 'English Exams',
+        nav_study_plan: 'Study Plan',
+        nav_progress: 'My Progress',
+        nav_favorites: 'Favorites',
+        nav_settings: 'Settings',
+        welcome: 'Welcome back',
+        start_learning: 'Start Learning',
+        continue_learning: 'Continue Learning',
+        overall_progress: 'Overall Progress',
+        learned_chars: 'Characters Learned',
+        completed_lessons: 'Lessons Completed',
+        daily_goal: 'Daily Goal',
+        study_calendar: 'Study Calendar',
+        achievements: 'Achievements & Awards',
+        mistakes_mode: 'Mistakes Review',
+        theory: 'Theory',
+        vocab: 'Vocabulary',
+        chars: 'Characters',
+        examples: 'Examples',
+        grammar: 'Grammar',
+        practice: 'Practice',
+        mini_test: 'Mini-Quiz',
+        btn_start_lesson: 'Start Lesson',
+        btn_prev: 'Previous Lesson',
+        btn_next: 'Next Lesson',
+        btn_skip: 'Skip Lesson',
+        btn_know: 'I Already Know This',
+        btn_review: 'Review Material',
+        btn_complete: 'Mark as Completed',
+        save_fav: 'Favorite',
+        saved_fav: 'Saved',
+        know: 'I Know',
+        dont_know: "Don't Know",
+        later: 'Review Later',
+        listen: 'Listen',
+        clear: 'Clear',
+        undo: 'Undo',
+        submit_exam: 'Submit Exam',
+        retake_exam: 'Retake Exam',
+        placement_test: 'Placement Test',
+        reset_progress: 'Reset Progress',
+        unlimited_mode: 'Unlimited Study Mode',
+        notifications: 'Daily Study Reminders',
+        minutes: 'min',
+        words: 'words',
+        days: 'days',
+      }
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ru[key] || key;
+    }
+
+    function loc(obj) {
+      if (!obj) return '';
+      if (typeof obj === 'string') return obj;
+      return obj[state.lang] || obj.ru || obj.en || obj.zh || '';
+    }
+
+    // ---------------- SIDEBAR ITEMS (EXACT 14) ----------------
+    const NAV_ITEMS = [
+      { id: 'home', key: 'nav_home', icon: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
+      { id: 'chinese', key: 'nav_chinese', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' },
+      { id: 'hsk-levels', key: 'nav_hsk_levels', icon: '<path d="M4 20h16M6 16v-4M10 16V8M14 16v-6M18 16V4"/>' },
+      { id: 'lessons', key: 'nav_lessons', icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' },
+      { id: 'characters', key: 'nav_characters', icon: '<path d="M4 6h16M12 6v14M7 11h10M6 20h12"/>' },
+      { id: 'pronunciation', key: 'nav_pronunciation', icon: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' },
+      { id: 'flashcards', key: 'nav_flashcards', icon: '<rect x="3" y="6" width="16" height="12" rx="2"/><path d="M7 6V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>' },
+      { id: 'hsk-exams', key: 'nav_hsk_exams', icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
+      { id: 'english', key: 'nav_english', icon: '<path d="M4 5h16M4 12h10M4 19h16M18 10l3 3-3 3"/>', isEn: true },
+      { id: 'english-exams', key: 'nav_english_exams', icon: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/>', isEn: true },
+      { id: 'study-plan', key: 'nav_study_plan', icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>' },
+      { id: 'progress', key: 'nav_progress', icon: '<path d="M18 20V10M12 20V4M6 20v-6"/>' },
+      { id: 'favorites', key: 'nav_favorites', icon: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/>' },
+      { id: 'settings', key: 'nav_settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    // ---------------- OFFICIAL HSK 1–9 DATA ----------------
+    const HSK_LEVELS = [
+      {
+        level: 1, stage: '初等 (Elementary)', words3: 500, chars3: 300, words2: 150, prep: '≈ 40–60 ч',
+        duration: 'HSK 2.0: ~40 мин (40 вопросов)', pass: 'HSK 2.0: 120 / 200',
+        skills: { ru: 'Аудирование, Чтение', en: 'Listening, Reading', zh: '听力、阅读' },
+        grammar: '是, 的, 吗, 呢, 不/没, numbers, measure words (个, 岁)',
+        sample: '你好, 谢谢, 我, 你, 是, 好, 中国, 水, 吃, 去',
+        desc: { ru: 'Базовое общение: приветствия, семья, числа, время, покупки.', en: 'Basic communication: greetings, family, numbers, time, shopping.', zh: '基础交际：问候、家庭、数字、时间、购物。' },
+        reg: { ru: 'Паспорт/ID, аккаунт на chinesetest.cn, фото, оплата взноса в центре тестирования.', en: 'Passport/ID, chinesetest.cn account, photo, test center fee.', zh: '护照/身份证、chinesetest.cn 账号、证件照及报名费。' }
+      },
+      {
+        level: 2, stage: '初等 (Elementary)', words3: 1272, chars3: 600, words2: 300, prep: '≈ 80–120 ч',
+        duration: 'HSK 2.0: ~55 мин (60 вопросов)', pass: 'HSK 2.0: 120 / 200',
+        skills: { ru: 'Аудирование, Чтение', en: 'Listening, Reading', zh: '听力、阅读' },
+        grammar: '了, 过, 着, 比, 因为…所以, 虽然…但是, 可以/能/会',
+        sample: '因为, 所以, 觉得, 希望, 准备, 介绍, 便宜, 天气',
+        desc: { ru: 'Повседневные темы: транспорт, погода, здоровье, работа.', en: 'Everyday topics: transport, weather, health, work.', zh: '日常话题：交通、天气、健康、工作。' },
+        reg: { ru: 'Паспорт/ID, регистрация на chinesetest.cn, выбор очного или онлайн формата.', en: 'Passport/ID, chinesetest.cn registration, center or online format.', zh: '护照/身份证、chinesetest.cn 报名、选择考点或网考。' }
+      },
+      {
+        level: 3, stage: '初等 (Elementary)', words3: 2245, chars3: 900, words2: 600, prep: '≈ 150–220 ч',
+        duration: 'HSK 2.0: ~90 мин (80 вопросов)', pass: 'HSK 2.0: 180 / 300',
+        skills: { ru: 'Аудирование, Чтение, Письмо', en: 'Listening, Reading, Writing', zh: '听力、阅读、书写' },
+        grammar: '把-конструкция, 被-пассив, 越来越, 一边…一边, 除了…以外',
+        sample: '变化, 习惯, 关心, 解决, 终于, 应该, 重要, 参加',
+        desc: { ru: 'Свободное бытовое общение в учёбе, работе и путешествиях.', en: 'Comfortable daily communication in study, work, and travel.', zh: '能在学习、工作和旅游中进行基本交流。' },
+        reg: { ru: 'Паспорт/ID, chinesetest.cn, базовый ввод пиньинь/письмо иероглифов.', en: 'Passport/ID, chinesetest.cn, typing/handwriting Chinese.', zh: '护照/身份证、chinesetest.cn、支持机考或笔考。' }
+      },
+      {
+        level: 4, stage: '中等 (Intermediate)', words3: 3245, chars3: 1200, words2: 1200, prep: '≈ 250–350 ч',
+        duration: 'HSK 2.0: ~105 мин (100 вопросов)', pass: 'HSK 2.0: 180 / 300',
+        skills: { ru: 'Аудирование, Чтение, Письмо', en: 'Listening, Reading, Writing', zh: '听力、阅读、书写' },
+        grammar: '连…都, 既然…就, 不仅…而且, 尽管…还是, 补语 (result/direction)',
+        sample: '经验, 适应, 顺利, 坚持, 压力, 安排, 证明, 印象',
+        desc: { ru: 'Обсуждение широкого круга тем, аргументация мнения.', en: 'Discussing broad topics and expressing reasoned opinions.', zh: '能就较广泛的话题进行流利讨论。' },
+        reg: { ru: 'Паспорт/ID, аккаунт chinesetest.cn, заблаговременная регистрация.', en: 'Passport/ID, chinesetest.cn account, early registration.', zh: '护照/身份证、chinesetest.cn 账号、提前报名。' }
+      },
+      {
+        level: 5, stage: '中等 (Intermediate)', words3: 4316, chars3: 1500, words2: 2500, prep: '≈ 400–550 ч',
+        duration: 'HSK 2.0: ~125 мин (100 вопросов)', pass: 'HSK 2.0: 180 / 300',
+        skills: { ru: 'Аудирование, Чтение, Письмо (эссе)', en: 'Listening, Reading, Writing (essay)', zh: '听力、阅读、书写' },
+        grammar: '无论…都, 否则, 未免, 毕竟, 宁可…也不, чэнъюй (成语)',
+        sample: '效率, 珍惜, 原则, 掌握, 趋势, 承担, 鼓励, 偶然',
+        desc: { ru: 'Чтение газет и журналов, просмотр фильмов, выступления.', en: 'Reading newspapers/magazines, watching films, giving talks.', zh: '能阅读报刊杂志、欣赏影视作品并发表演讲。' },
+        reg: { ru: 'Паспорт/ID, chinesetest.cn; при подаче в вузы часто требуется сертификат.', en: 'Passport/ID, chinesetest.cn; often used for university admission.', zh: '护照/身份证、chinesetest.cn，常用于申请中国高校。' }
+      },
+      {
+        level: 6, stage: '中等 (Intermediate)', words3: 5456, chars3: 1800, words2: 5000, prep: '≈ 600–850 ч',
+        duration: 'HSK 2.0: ~140 мин (101 вопрос)', pass: 'HSK 2.0: 180 / 300',
+        skills: { ru: 'Аудирование, Чтение, Изложение', en: 'Listening, Reading, Summary Writing', zh: '听力、阅读、缩写' },
+        grammar: 'Продвинутая стилистика, вэньянь-элементы, сложные союзы и идиомы',
+        sample: '倡导, 严谨, 妥善, 显著, 赋予, 兼顾, 衡量, 蕴含',
+        desc: { ru: 'Свободное понимание сложной устной и письменной речи.', en: 'Effortless understanding of complex spoken and written Chinese.', zh: '能轻松理解听到的或读到的中文信息并流畅表达。' },
+        reg: { ru: 'Паспорт/ID, chinesetest.cn; рекомендуется знание 5 000 слов для HSK 2.0.', en: 'Passport/ID, chinesetest.cn; 5,000 words recommended for HSK 2.0.', zh: '护照/身份证、chinesetest.cn。' }
+      },
+      {
+        level: 7, stage: '高等 (Advanced · Единый экзамен 7–9)', words3: 11092, chars3: 3000, words2: '— (новый)', prep: '≈ 900+ ч',
+        duration: '≈ 210 мин (единый HSK 7–9)', pass: 'HSK 3.0: ~180–209 / 300',
+        skills: { ru: 'Аудирование, Чтение, Письмо, Перевод, Говорение', en: 'Listening, Reading, Writing, Translation, Speaking', zh: '听力、阅读、写作、翻译、口语' },
+        grammar: 'Академическая, деловая и литературная грамматика, точный перевод',
+        sample: '阐述, 宏观, 辩证, 范畴, 奠定, 瓶颈, 共识',
+        desc: { ru: 'Продвинутое владение: магистратура, научная и деловая среда.', en: 'Advanced proficiency for graduate study, research, and business.', zh: '高等初级：可用于硕士学习及专业学术交流。' },
+        reg: { ru: 'Единый экзамен HSK 7–9 через chinesetest.cn; уровень присваивается по баллам.', en: 'Unified HSK 7–9 exam via chinesetest.cn; level assigned by score.', zh: '通过 chinesetest.cn 报名统一的 HSK 7–9 考试。' }
+      },
+      {
+        level: 8, stage: '高等 (Advanced · Единый экзамен 7–9)', words3: 11092, chars3: 3000, words2: '— (новый)', prep: '≈ 1100+ ч',
+        duration: '≈ 210 мин (единый HSK 7–9)', pass: 'HSK 3.0: ~210–239 / 300',
+        skills: { ru: 'Аудирование, Чтение, Письмо, Перевод, Говорение', en: 'Listening, Reading, Writing, Translation, Speaking', zh: '听力、阅读、写作、翻译、口语' },
+        grammar: 'Профессиональный перевод, риторика, дискурсивные маркеры',
+        sample: '斟酌, 亟待, 摒弃, 阐释, 赋予, 契合, 纵深',
+        desc: { ru: 'Высокий уровень: профессиональные исследования и переговоры.', en: 'High advanced: professional research and executive negotiation.', zh: '高等中级：能胜任专业研究与深度商务谈判。' },
+        reg: { ru: 'Единый экзамен HSK 7–9 через chinesetest.cn; уровень присваивается по баллам.', en: 'Unified HSK 7–9 exam via chinesetest.cn; level assigned by score.', zh: '通过 chinesetest.cn 报名统一的 HSK 7–9 考试。' }
+      },
+      {
+        level: 9, stage: '高等 (Advanced · Единый экзамен 7–9)', words3: 11092, chars3: 3000, words2: '— (новый)', prep: '≈ 1300+ ч',
+        duration: '≈ 210 мин (единый HSK 7–9)', pass: 'HSK 3.0: ~240–300 / 300',
+        skills: { ru: 'Аудирование, Чтение, Письмо, Перевод, Говорение', en: 'Listening, Reading, Writing, Translation, Speaking', zh: '听力、阅读、写作、翻译、口语' },
+        grammar: 'Свободная стилистика, классические отсылки, устный и письменный перевод',
+        sample: '潜移默化, 举足轻重, 统筹兼顾, 融会贯通, 斟酌',
+        desc: { ru: 'Уровень близкий к носителю языка в академической и деловой сфере.', en: 'Near-native mastery across academic, diplomatic, and literary contexts.', zh: '高等高级：具备接近母语者的综合语言运用能力。' },
+        reg: { ru: 'Единый экзамен HSK 7–9 через chinesetest.cn; уровень присваивается по баллам.', en: 'Unified HSK 7–9 exam via chinesetest.cn; level assigned by score.', zh: '通过 chinesetest.cn 报名统一的 HSK 7–9 考试。' }
+      }
+    ];
+
+    // ---------------- CHARACTER DICTIONARY (50+ AUTHENTIC HSK 1–9) ----------------
+    const CHARACTERS = [
+      { c: '你', p: 'nǐ', tone: 3, ru: 'ты', en: 'you', strokes: 7, hsk: 1, ex: '你好！', exP: 'Nǐ hǎo!', exRu: 'Привет!', rule: 'Слева направо: 亻 → 尔' },
+      { c: '好', p: 'hǎo', tone: 3, ru: 'хороший', en: 'good', strokes: 6, hsk: 1, ex: '很好！', exP: 'Hěn hǎo!', exRu: 'Очень хорошо!', rule: 'Слева направо: 女 → 子' },
+      { c: '我', p: 'wǒ', tone: 3, ru: 'я', en: 'I / me', strokes: 7, hsk: 1, ex: '我是学生。', exP: 'Wǒ shì xuéshēng.', exRu: 'Я студент.', rule: 'Сначала левая часть, затем 戈 и точка в конце' },
+      { c: '是', p: 'shì', tone: 4, ru: 'быть, являться', en: 'to be', strokes: 9, hsk: 1, ex: '这是书。', exP: 'Zhè shì shū.', exRu: 'Это книга.', rule: 'Сверху вниз: 日 → 一 → 龰' },
+      { c: '的', p: 'de', tone: 5, ru: 'частица принадлежности', en: 'possessive particle', strokes: 8, hsk: 1, ex: '我的书', exP: 'wǒ de shū', exRu: 'моя книга', rule: 'Слева направо: 白 → 勺' },
+      { c: '不', p: 'bù', tone: 4, ru: 'не, нет', en: 'not / no', strokes: 4, hsk: 1, ex: '不是。', exP: 'Bú shì.', exRu: 'Нет, не так.', rule: 'Горизонталь → откидная влево → вертикаль → точка' },
+      { c: '人', p: 'rén', tone: 2, ru: 'человек', en: 'person', strokes: 2, hsk: 1, ex: '中国人', exP: 'Zhōngguórén', exRu: 'китаец', rule: 'Сначала откидная влево (丿), затем вправо (捺)' },
+      { c: '大', p: 'dà', tone: 4, ru: 'большой', en: 'big', strokes: 3, hsk: 1, ex: '很大', exP: 'hěn dà', exRu: 'очень большой', rule: 'Горизонталь → откидная влево → вправо' },
+      { c: '小', p: 'xiǎo', tone: 3, ru: 'маленький', en: 'small', strokes: 3, hsk: 1, ex: '小猫', exP: 'xiǎo māo', exRu: 'котёнок', rule: 'Центр (亅) → левая точка → правая точка' },
+      { c: '中', p: 'zhōng', tone: 1, ru: 'середина, Китай', en: 'middle / China', strokes: 4, hsk: 1, ex: '中国', exP: 'Zhōngguó', exRu: 'Китай', rule: 'Контур 口 (без дна → дно), затем центральная вертикаль' },
+      { c: '国', p: 'guó', tone: 2, ru: 'страна', en: 'country', strokes: 8, hsk: 1, ex: '美国', exP: 'Měiguó', exRu: 'США', rule: 'Внешняя рамка → 玉 внутри → закрыть снизу' },
+      { c: '水', p: 'shuǐ', tone: 3, ru: 'вода', en: 'water', strokes: 4, hsk: 1, ex: '喝水', exP: 'hē shuǐ', exRu: 'пить воду', rule: 'Центр с крюком → левая часть → правая часть' },
+      { c: '火', p: 'huǒ', tone: 3, ru: 'огонь', en: 'fire', strokes: 4, hsk: 1, ex: '火车', exP: 'huǒchē', exRu: 'поезд', rule: 'Боковые точки → центр (丿 → 捺)' },
+      { c: '山', p: 'shān', tone: 1, ru: 'гора', en: 'mountain', strokes: 3, hsk: 1, ex: '爬山', exP: 'pá shān', exRu: 'подниматься в гору', rule: 'Центральная вертикаль → левая+низ → правая вертикаль' },
+      { c: '日', p: 'rì', tone: 4, ru: 'солнце, день', en: 'sun / day', strokes: 4, hsk: 1, ex: '生日', exP: 'shēngrì', exRu: 'день рождения', rule: 'Левая черта → верх+право → середина → закрыть' },
+      { c: '月', p: 'yuè', tone: 4, ru: 'луна, месяц', en: 'moon / month', strokes: 4, hsk: 1, ex: '一月', exP: 'yīyuè', exRu: 'январь', rule: 'Левая → верх+правый крюк → две горизонтали' },
+      { c: '木', p: 'mù', tone: 4, ru: 'дерево', en: 'wood / tree', strokes: 4, hsk: 1, ex: '树木', exP: 'shùmù', exRu: 'деревья', rule: 'Горизонталь → вертикаль → влево → вправо' },
+      { c: '口', p: 'kǒu', tone: 3, ru: 'рот', en: 'mouth', strokes: 3, hsk: 1, ex: '三口人', exP: 'sān kǒu rén', exRu: 'три человека (в семье)', rule: 'Левая → верх+право → закрыть снизу' },
+      { c: '学', p: 'xué', tone: 2, ru: 'учиться', en: 'study / learn', strokes: 8, hsk: 1, ex: '学习中文', exP: 'xuéxí Zhōngwén', exRu: 'учить китайский', rule: 'Сверху вниз: три точки → 冖 → 子' },
+      { c: '生', p: 'shēng', tone: 1, ru: 'рождаться, жизнь', en: 'birth / life', strokes: 5, hsk: 1, ex: '学生', exP: 'xuéshēng', exRu: 'ученик / студент', rule: '丿 → две горизонтали → вертикаль → нижняя горизонталь' },
+      { c: '吃', p: 'chī', tone: 1, ru: 'есть, кушать', en: 'eat', strokes: 6, hsk: 1, ex: '吃饭', exP: 'chī fàn', exRu: 'кушать (рис/еду)', rule: 'Слева направо: 口 → 乞' },
+      { c: '喝', p: 'hē', tone: 1, ru: 'пить', en: 'drink', strokes: 12, hsk: 1, ex: '喝茶', exP: 'hē chá', exRu: 'пить чай', rule: 'Слева направо: 口 → 曷' },
+      { c: '看', p: 'kàn', tone: 4, ru: 'смотреть, читать', en: 'look / read', strokes: 9, hsk: 1, ex: '看书', exP: 'kàn shū', exRu: 'читать книгу', rule: 'Сверху вниз: 手 (без крюка) → 目' },
+      { c: '听', p: 'tīng', tone: 1, ru: 'слушать', en: 'listen', strokes: 7, hsk: 1, ex: '听音乐', exP: 'tīng yīnyuè', exRu: 'слушать музыку', rule: 'Слева направо: 口 → 斤' },
+      { c: '说', p: 'shuō', tone: 1, ru: 'говорить', en: 'speak / say', strokes: 9, hsk: 1, ex: '说汉语', exP: 'shuō Hànyǔ', exRu: 'говорить по-китайски', rule: 'Слева направо: 讠 → 兑' },
+      { c: '写', p: 'xiě', tone: 3, ru: 'писать', en: 'write', strokes: 5, hsk: 1, ex: '写汉字', exP: 'xiě Hànzì', exRu: 'писать иероглифы', rule: 'Сверху вниз: 冖 → 与' },
+      { c: '买', p: 'mǎi', tone: 3, ru: 'покупать', en: 'buy', strokes: 6, hsk: 1, ex: '买水果', exP: 'mǎi shuǐguǒ', exRu: 'купить фрукты', rule: 'Сверху вниз: 乛 → 头' },
+      { c: '钱', p: 'qián', tone: 2, ru: 'деньги', en: 'money', strokes: 10, hsk: 1, ex: '多少钱？', exP: 'Duōshao qián?', exRu: 'Сколько стоит?', rule: 'Слева направо: 钅 → 戋' },
+      { c: '家', p: 'jiā', tone: 1, ru: 'дом, семья', en: 'home / family', strokes: 10, hsk: 1, ex: '回家', exP: 'huí jiā', exRu: 'возвращаться домой', rule: 'Сверху вниз: крыша 宀 → 豕' },
+      { c: '爱', p: 'ài', tone: 4, ru: 'любить', en: 'love', strokes: 10, hsk: 1, ex: '我爱你。', exP: 'Wǒ ài nǐ.', exRu: 'Я люблю тебя.', rule: 'Сверху вниз: 爫 → 冖 → 友' },
+      { c: '去', p: 'qù', tone: 4, ru: 'идти, ехать', en: 'go', strokes: 5, hsk: 1, ex: '去学校', exP: 'qù xuéxiào', exRu: 'идти в школу', rule: 'Сверху вниз: 土 → 厶' },
+      { c: '来', p: 'lái', tone: 2, ru: 'приходить', en: 'come', strokes: 7, hsk: 1, ex: '请来', exP: 'qǐng lái', exRu: 'пожалуйста, приходите', rule: 'Горизонталь → точки → нижняя черта → вертикаль → влево/вправо' },
+      { c: '谢', p: 'xiè', tone: 4, ru: 'благодарить', en: 'thank', strokes: 12, hsk: 1, ex: '谢谢你！', exP: 'Xièxie nǐ!', exRu: 'Спасибо тебе!', rule: 'Слева направо: 讠 → 身 → 寸' },
+      { c: '天', p: 'tiān', tone: 1, ru: 'небо, день', en: 'sky / day', strokes: 4, hsk: 1, ex: '今天', exP: 'jīntiān', exRu: 'сегодня', rule: 'Две горизонтали → откидная влево → вправо' },
+      { c: '年', p: 'nián', tone: 2, ru: 'год', en: 'year', strokes: 6, hsk: 1, ex: '今年', exP: 'jīnnián', exRu: 'этот год', rule: 'Откидная → горизонтали → центральная вертикаль' },
+      { c: '因', p: 'yīn', tone: 1, ru: 'причина', en: 'because / cause', strokes: 6, hsk: 2, ex: '因为', exP: 'yīnwèi', exRu: 'потому что', rule: 'Рамка 囗 → 大 внутри → закрыть снизу' },
+      { c: '所', p: 'suǒ', tone: 3, ru: 'место; поэтому', en: 'therefore / place', strokes: 8, hsk: 2, ex: '所以', exP: 'suǒyǐ', exRu: 'поэтому', rule: 'Слева направо: 户 → 斤' },
+      { c: '觉', p: 'jué', tone: 2, ru: 'чувствовать', en: 'feel', strokes: 9, hsk: 2, ex: '觉得', exP: 'juéde', exRu: 'думать, казаться', rule: 'Сверху вниз: точки → 冖 → 见' },
+      { c: '让', p: 'ràng', tone: 4, ru: 'позволять, уступать', en: 'let / allow', strokes: 5, hsk: 2, ex: '让我看看', exP: 'ràng wǒ kànkan', exRu: 'дай мне посмотреть', rule: 'Слева направо: 讠 → 上' },
+      { c: '把', p: 'bǎ', tone: 3, ru: 'брать (предлог)', en: 'disposal particle', strokes: 7, hsk: 3, ex: '把门打开', exP: 'bǎ mén dǎkāi', exRu: 'открой дверь', rule: 'Слева направо: 扌 → 巴' },
+      { c: '被', p: 'bèi', tone: 4, ru: 'пассивный предлог', en: 'passive marker', strokes: 10, hsk: 3, ex: '被他看见了', exP: 'bèi tā kànjiàn le', exRu: 'он это увидел', rule: 'Слева направо: 衤 → 皮' },
+      { c: '经', p: 'jīng', tone: 1, ru: 'проходить; опыт', en: 'pass / experience', strokes: 8, hsk: 3, ex: '已经', exP: 'yǐjīng', exRu: 'уже', rule: 'Слева направо: 纟 → 𢀖' },
+      { c: '变', p: 'biàn', tone: 4, ru: 'меняться', en: 'change', strokes: 8, hsk: 3, ex: '变化', exP: 'biànhuà', exRu: 'изменение', rule: 'Сверху вниз: 亦 → 又' },
+      { c: '习', p: 'xí', tone: 2, ru: 'практиковаться', en: 'practice', strokes: 3, hsk: 3, ex: '习惯', exP: 'xíguàn', exRu: 'привычка', rule: 'Сверху вниз: 𠃌 → 丶 → ㇀' },
+      { c: '顺', p: 'shùn', tone: 4, ru: 'гладко, удачно', en: 'smooth', strokes: 9, hsk: 4, ex: '顺利', exP: 'shùnlì', exRu: 'успешно', rule: 'Слева направо: 川 → 页' },
+      { c: '适', p: 'shì', tone: 4, ru: 'подходить', en: 'suitable', strokes: 9, hsk: 4, ex: '适应', exP: 'shìyìng', exRu: 'адаптироваться', rule: 'Сначала 舌, затем ключ 辶' },
+      { c: '效', p: 'xiào', tone: 4, ru: 'эффект', en: 'effect', strokes: 10, hsk: 5, ex: '效率', exP: 'xiàolǜ', exRu: 'эффективность', rule: 'Слева направо: 交 → 攵' },
+      { c: '趋', p: 'qū', tone: 1, ru: 'тенденция', en: 'trend', strokes: 12, hsk: 5, ex: '趋势', exP: 'qūshì', exRu: 'тенденция', rule: 'Сначала 走, затем 刍' },
+      { c: '倡', p: 'chàng', tone: 4, ru: 'выступать за', en: 'advocate', strokes: 10, hsk: 6, ex: '倡导', exP: 'chàngdǎo', exRu: 'пропагандировать', rule: 'Слева направо: 亻 → 昌' },
+      { c: '严', p: 'yán', tone: 2, ru: 'строгий', en: 'strict / rigorous', strokes: 7, hsk: 6, ex: '严谨', exP: 'yánjǐn', exRu: 'строгий, точный', rule: 'Сверху вниз: 一 → 亚 основа' },
+      { c: '阐', p: 'chǎn', tone: 3, ru: 'разъяснять', en: 'elaborate', strokes: 11, hsk: 7, ex: '阐述观点', exP: 'chǎnshù guāndiǎn', exRu: 'излагать точку зрения', rule: 'Сначала рамка 门, затем 单 внутри' },
+      { c: '宏', p: 'hóng', tone: 2, ru: 'масштабный', en: 'macro / grand', strokes: 7, hsk: 8, ex: '宏观经济', exP: 'hóngguān jīngjì', exRu: 'макроэкономика', rule: 'Сверху вниз: 宀 → 厷' },
+      { c: '蕴', p: 'yùn', tone: 4, ru: 'содержать в глубине', en: 'contain deeply', strokes: 15, hsk: 9, ex: '蕴含', exP: 'yùnhán', exRu: 'заключать в себе', rule: 'Сверху вниз: 艹 → 温 (упр. форма)' }
+    ];
+
+    // ---------------- CHINESE LESSONS (8 RICH HSK 1 + 2 EACH FOR HSK 2–9) ----------------
+    const ZH_LESSONS = [
+      // HSK 1 (8 rich lessons)
+      {
+        id: 'hsk1-1', hsk: 1, title: { ru: 'Приветствия и местоимения', en: 'Greetings & Pronouns', zh: '问候与代词' },
+        theory: {
+          ru: 'В китайском языке нет спряжения глаголов и родов. Порядок слов строгий: Подлежащее + Сказуемое + Дополнение (SVO). Для вежливого приветствия используется 您好 (Nín hǎo).',
+          en: 'Chinese has no verb conjugation or grammatical gender. Word order is strictly Subject + Verb + Object (SVO). Use 您好 (Nín hǎo) for polite greetings.',
+          zh: '汉语没有动词变位和性数变化。基本语序为：主语 + 谓语 + 宾语。礼貌问候使用“您好”。'
+        },
+        vocab: [
+          ['你好', 'nǐ hǎo', 'привет', 'hello'],
+          ['您好', 'nín hǎo', 'здравствуйте (вежл.)', 'hello (polite)'],
+          ['谢谢', 'xièxie', 'спасибо', 'thank you'],
+          ['再见', 'zàijiàn', 'до свидания', 'goodbye'],
+          ['我', 'wǒ', 'я', 'I / me'],
+          ['你', 'nǐ', 'ты', 'you']
+        ],
+        examples: [
+          ['你好！我是学生。', 'Nǐ hǎo! Wǒ shì xuéshēng.', 'Привет! Я студент.', 'Hello! I am a student.'],
+          ['谢谢你！不客气。', 'Xièxie nǐ! Bú kèqi.', 'Спасибо! Пожалуйста.', 'Thank you! You are welcome.']
+        ],
+        grammar: {
+          formula: 'Subj + 是 + Noun',
+          ru: 'Глагол 是 (shì) означает «быть/являться» и соединяет два существительных. Не ставьте 是 перед прилагательными!',
+          en: 'The verb 是 (shì) means "to be" and links two nouns. Do not use 是 before adjectives!',
+          zh: '动词“是”连接两个名词，不要直接放在形容词前。'
+        },
+        practice: { q: { ru: 'Составьте: «Я студент»', en: 'Build: "I am a student"', zh: '组句：“我是学生”' }, words: ['我', '是', '学生'], answer: '我是学生' },
+        quiz: [
+          { q: { ru: 'Как сказать «Спасибо»?', en: 'How do you say "Thank you"?', zh: '“Спасибо”怎么说？' }, opts: ['你好', '谢谢', '再见', '不客气'], a: 1, exp: { ru: '谢谢 (xièxie) — спасибо.', en: '谢谢 (xièxie) means thank you.', zh: '“谢谢”表示感谢。' } },
+          { q: { ru: 'Какое слово означает «ты»?', en: 'Which word means "you"?', zh: '哪个词表示“you”？' }, opts: ['我', '你', '他', '是'], a: 1, exp: { ru: '你 (nǐ) — ты.', en: '你 (nǐ) means you.', zh: '“你”表示第二人称。' } }
+        ]
+      },
+      {
+        id: 'hsk1-2', hsk: 1, title: { ru: 'Числа и возраст', en: 'Numbers & Age', zh: '数字与年龄' },
+        theory: { ru: 'Китайские числа от 1 до 10 нужно выучить наизусть — остальные строятся логично (十一 = 11, 二十 = 20). Для возраста часто используют 几岁 (для детей) и 多大 (для взрослых).', en: 'Memorize 1–10; larger numbers follow pure logic (11 = 十+一). For age use 几岁 (children) or 多大 (adults).', zh: '记住一到十，其他数字按逻辑组合。问年龄可用“几岁”或“多大”。' },
+        vocab: [['一', 'yī', 'один', 'one'], ['二', 'èr', 'два', 'two'], ['三', 'sān', 'три', 'three'], ['十', 'shí', 'десять', 'ten'], ['岁', 'suì', 'лет (возраст)', 'years old'], ['几', 'jǐ', 'сколько', 'how many']],
+        examples: [['我二十岁。', 'Wǒ èrshí suì.', 'Мне 20 лет.', 'I am 20 years old.'], ['你今年多大？', 'Nǐ jīnnián duō dà?', 'Сколько тебе лет?', 'How old are you this year?']],
+        grammar: { formula: 'Subj + Number + 岁', ru: 'В конструкциях возраста глагол 是 обычно опускается.', en: 'The verb 是 is usually omitted when stating age.', zh: '表达年龄时通常不用“是”。' },
+        practice: { q: { ru: 'Составьте: «Мне 10 лет»', en: 'Build: "I am 10 years old"', zh: '组句：“我十岁”' }, words: ['我', '十', '岁'], answer: '我十岁' },
+        quiz: [{ q: { ru: 'Как будет 20?', en: 'How do you write 20?', zh: '20 怎么写？' }, opts: ['十二', '二十', '二一', '十'], a: 1, exp: { ru: '二十 (èrshí) = 2×10 = 20.', en: '二十 (èrshí) = 20.', zh: '二十是 20。' } }]
+      },
+      {
+        id: 'hsk1-3', hsk: 1, title: { ru: 'Время и даты', en: 'Time & Dates', zh: '时间与日期' },
+        theory: { ru: 'В китайском даты идут от большего к меньшему: Год (年) → Месяц (月) → День (日/号). Час — 点 (diǎn), минута — 分 (fēn).', en: 'Chinese dates go from largest to smallest: Year (年) → Month (月) → Day (日/号).', zh: '日期顺序从大到小：年 → 月 → 日/号。' },
+        vocab: [['今天', 'jīntiān', 'сегодня', 'today'], ['明天', 'míngtiān', 'завтра', 'tomorrow'], ['昨天', 'zuótiān', 'вчера', 'yesterday'], ['点', 'diǎn', 'час (на часах)', "o'clock"], ['现在', 'xiànzài', 'сейчас', 'now'], ['月', 'yuè', 'месяц', 'month']],
+        examples: [['现在八点。', 'Xiànzài bā diǎn.', 'Сейчас восемь часов.', "It is eight o'clock now."], ['今天星期几？', 'Jīntiān xīngqī jǐ?', 'Какой сегодня день недели?', 'What day is today?']],
+        grammar: { formula: 'Time + Subj + Verb (or Subj + Time + Verb)', ru: 'Время всегда ставится ДО глагола.', en: 'Time expressions always come BEFORE the verb.', zh: '时间词放在动词前。' },
+        practice: { q: { ru: 'Составьте: «Сейчас 8 часов»', en: 'Build: "It is 8 o\'clock now"', zh: '组句' }, words: ['现在', '八', '点'], answer: '现在八点' },
+        quiz: [{ q: { ru: 'Что значит 明天?', en: 'What does 明天 mean?', zh: '“明天”的意思？' }, opts: ['Вчера', 'Сегодня', 'Завтра', 'Сейчас'], a: 2, exp: { ru: '明天 (míngtiān) — завтра.', en: '明天 means tomorrow.', zh: '明天 = tomorrow。' } }]
+      },
+      {
+        id: 'hsk1-4', hsk: 1, title: { ru: 'Семья и люди', en: 'Family & People', zh: '家庭与人物' },
+        theory: { ru: 'Частица 的 (de) показывает принадлежность. С близкими родственниками (我爸爸) 的 часто опускают.', en: 'Particle 的 shows possession, often omitted with close family (我爸爸).', zh: '“的”表示所属关系，亲近家人间常省略。' },
+        vocab: [['家', 'jiā', 'дом, семья', 'home / family'], ['爸爸', 'bàba', 'папа', 'dad'], ['妈妈', 'māma', 'мама', 'mom'], ['朋友', 'péngyou', 'друг', 'friend'], ['老师', 'lǎoshī', 'учитель', 'teacher'], ['学生', 'xuéshēng', 'ученик', 'student']],
+        examples: [['这是我妈妈。', 'Zhè shì wǒ māma.', 'Это моя мама.', 'This is my mom.'], ['我家有三口人。', 'Wǒ jiā yǒu sān kǒu rén.', 'В моей семье три человека.', 'There are three people in my family.']],
+        grammar: { formula: 'A 的 B', ru: 'Обладатель всегда стоит перед 的, объект — после.', en: 'Possessor comes before 的, item after.', zh: '所有者 + 的 + 事物。' },
+        practice: { q: { ru: 'Составьте: «Это мой друг»', en: 'Build: "This is my friend"', zh: '组句' }, words: ['这', '是', '我', '朋友'], answer: '这是我朋友' },
+        quiz: [{ q: { ru: 'Счётное слово для членов семьи:', en: 'Measure word for family members:', zh: '家庭成员量词：' }, opts: ['个', '口', '本', '只'], a: 1, exp: { ru: '口 (kǒu) используется для числа людей в семье.', en: '口 is used for family member count.', zh: '几口人。' } }]
+      },
+      {
+        id: 'hsk1-5', hsk: 1, title: { ru: 'Еда и напитки', en: 'Food & Drinks', zh: '饮食' },
+        theory: { ru: 'Глагол 吃 (chī) — есть, 喝 (hē) — пить. Для вежливого заказа используется 请给我 (qǐng gěi wǒ) или 我想 (wǒ xiǎng).', en: '吃 means eat, 喝 means drink. Use 请给我 or 我想 to order politely.', zh: '吃表示进食，喝表示饮用。点餐可用“我想……”。' },
+        vocab: [['吃', 'chī', 'есть', 'eat'], ['喝', 'hē', 'пить', 'drink'], ['水', 'shuǐ', 'вода', 'water'], ['茶', 'chá', 'чай', 'tea'], ['米饭', 'mǐfàn', 'варёный рис', 'rice'], ['苹果', 'píngguǒ', 'яблоко', 'apple']],
+        examples: [['我想喝茶。', 'Wǒ xiǎng hē chá.', 'Я хочу выпить чаю.', 'I want to drink tea.'], ['你吃米饭吗？', 'Nǐ chī mǐfàn ma?', 'Ты ешь рис?', 'Do you eat rice?']],
+        grammar: { formula: 'Statement + 吗?', ru: 'Частица 吗 в конце превращает любое утверждение в вопрос.', en: 'Adding 吗 at the end turns any statement into a yes/no question.', zh: '句末加“吗”构成一般疑问句。' },
+        practice: { q: { ru: 'Составьте: «Я хочу пить воду»', en: 'Build: "I want to drink water"', zh: '组句' }, words: ['我', '想', '喝', '水'], answer: '我想喝水' },
+        quiz: [{ q: { ru: 'Какой глагол используется с 茶 (чай)?', en: 'Which verb pairs with 茶 (tea)?', zh: '“茶”搭配哪个动词？' }, opts: ['吃', '喝', '看', '去'], a: 1, exp: { ru: '喝茶 — пить чай.', en: '喝茶 means drink tea.', zh: '喝茶。' } }]
+      },
+      {
+        id: 'hsk1-6', hsk: 1, title: { ru: 'Покупки и цены', en: 'Shopping & Prices', zh: '购物与价格' },
+        theory: { ru: 'Чтобы спросить цену, скажите 多少钱？(Duōshao qián?). В разговорной речи юань называют 块 (kuài).', en: 'Ask price with 多少钱？(Duōshao qián?). In speech, yuan is 块 (kuài).', zh: '问价格用“多少钱？”，口语中“元”常说“块”。' },
+        vocab: [['买', 'mǎi', 'покупать', 'buy'], ['钱', 'qián', 'деньги', 'money'], ['多少', 'duōshao', 'сколько', 'how much'], ['块', 'kuài', 'юань (разг.)', 'yuan (spoken)'], ['东西', 'dōngxi', 'вещь', 'thing'], ['太…了', 'tài…le', 'слишком…', 'too…']],
+        examples: [['这个多少钱？', 'Zhège duōshao qián?', 'Сколько это стоит?', 'How much is this?'], ['太贵了！', 'Tài guì le!', 'Слишком дорого!', 'Too expensive!']],
+        grammar: { formula: '太 + Adj + 了', ru: 'Конструкция выражает высокую степень качества или эмоцию.', en: 'Expresses excess or strong feeling.', zh: '表示程度过高。' },
+        practice: { q: { ru: 'Составьте: «Сколько стоит?»', en: 'Build: "How much?"', zh: '组句' }, words: ['多少', '钱'], answer: '多少钱' },
+        quiz: [{ q: { ru: 'Что значит 买?', en: 'What does 买 mean?', zh: '“买”的意思？' }, opts: ['Продавать', 'Покупать', 'Смотреть', 'Писать'], a: 1, exp: { ru: '买 (mǎi) — покупать.', en: '买 means to buy.', zh: '买 = buy。' } }]
+      },
+      {
+        id: 'hsk1-7', hsk: 1, title: { ru: 'Распорядок дня и глаголы', en: 'Daily Routine & Verbs', zh: '日常作息与动词' },
+        theory: { ru: 'Отрицание настоящих/будущих действий делается через 不 (bù), а прошлых действий и отсутствия — через 没 (méi).', en: 'Negate habits/future with 不 (bù); negate past/possession with 没 (méi).', zh: '一般现在或将来用“不”，过去或“有”的否定用“没”。' },
+        vocab: [['学习', 'xuéxí', 'учиться', 'study'], ['工作', 'gōngzuò', 'работать', 'work'], ['看书', 'kàn shū', 'читать книгу', 'read a book'], ['睡觉', 'shuìjiào', 'спать', 'sleep'], ['去', 'qù', 'идти', 'go'], ['回', 'huí', 'возвращаться', 'return']],
+        examples: [['我在家看书。', 'Wǒ zài jiā kàn shū.', 'Я читаю книгу дома.', 'I read at home.'], ['我不喝咖啡。', 'Wǒ bù hē kāfēi.', 'Я не пью кофе.', 'I do not drink coffee.']],
+        grammar: { formula: 'Subj + 在 + Place + Verb', ru: 'Место действия всегда ставится ДО глагола.', en: 'The location phrase comes BEFORE the verb.', zh: '地点状语在动词之前。' },
+        practice: { q: { ru: 'Составьте: «Я читаю дома»', en: 'Build: "I read at home"', zh: '组句' }, words: ['我', '在家', '看书'], answer: '我在家看书' },
+        quiz: [{ q: { ru: 'Что значит 睡觉?', en: 'What does 睡觉 mean?', zh: '“睡觉”的意思？' }, opts: ['Читать', 'Спать', 'Пить', 'Идти'], a: 1, exp: { ru: '睡觉 (shuìjiào) — спать.', en: '睡觉 means sleep.', zh: '睡觉 = sleep。' } }]
+      },
+      {
+        id: 'hsk1-8', hsk: 1, title: { ru: 'Места, погода и направления', en: 'Places, Weather & Directions', zh: '地点、天气与方位' },
+        theory: { ru: 'Для описания погоды используется 天气 (tiānqì) + прилагательное: 天气很好 (хорошая погода).', en: 'Describe weather with 天气 + adjective (no 是 needed).', zh: '描述天气直接用“天气 + 形容词”。' },
+        vocab: [['天气', 'tiānqì', 'погода', 'weather'], ['冷', 'lěng', 'холодный', 'cold'], ['热', 'rè', 'жаркий', 'hot'], ['学校', 'xuéxiào', 'школа', 'school'], ['商店', 'shāngdiàn', 'магазин', 'shop'], ['前面', 'qiánmiàn', 'впереди', 'in front']],
+        examples: [['今天很冷。', 'Jīntiān hěn lěng.', 'Сегодня очень холодно.', 'Today is very cold.'], ['学校在前面。', 'Xuéxiào zài qiánmiàn.', 'Школа впереди.', 'The school is ahead.']],
+        grammar: { formula: 'Subj + 很 + Adj', ru: 'Перед прилагательным в утверждении обычно ставится 很 (как связка).', en: '很 links a subject and an adjective in affirmative sentences.', zh: '形容词谓语句常加“很”。' },
+        practice: { q: { ru: 'Составьте: «Сегодня очень холодно»', en: 'Build: "Today is very cold"', zh: '组句' }, words: ['今天', '很', '冷'], answer: '今天很冷' },
+        quiz: [{ q: { ru: 'Антоним слова 冷 (холодный):', en: 'Opposite of 冷 (cold):', zh: '“冷”的反义词：' }, opts: ['大', '热', '多', '好'], a: 1, exp: { ru: '热 (rè) — жаркий.', en: '热 means hot.', zh: '热 = hot。' } }]
+      },
+      // HSK 2–9 (2 substantive lessons each)
+      ...([2,3,4,5,6,7,8,9].flatMap(lvl => ([
+        {
+          id: `hsk${lvl}-1`, hsk: lvl,
+          title: { ru: `HSK ${lvl}: Грамматика и связки (1)`, en: `HSK ${lvl}: Grammar & Connectors (1)`, zh: `HSK ${lvl} 核心语法与连接词（一）` },
+          theory: {
+            ru: `Ключевая цель уровня HSK ${lvl} — расширить связность речи, освоить сложные предложения и устойчивые выражения, характерные для ступени ${HSK_LEVELS[lvl-1].stage}.`,
+            en: `HSK ${lvl} focuses on discourse cohesion, complex clauses, and natural expressions for ${HSK_LEVELS[lvl-1].stage}.`,
+            zh: `HSK ${lvl} 重点提升句际衔接、复杂句型及该阶段常用书面与口语表达。`
+          },
+          vocab: lvl <= 3
+            ? [['因为', 'yīnwèi', 'потому что', 'because'], ['所以', 'suǒyǐ', 'поэтому', 'so / therefore'], ['觉得', 'juéde', 'считать, думать', 'feel / think'], ['准备', 'zhǔnbèi', 'готовиться', 'prepare']]
+            : lvl <= 6
+            ? [['经验', 'jīngyàn', 'опыт', 'experience'], ['坚持', 'jiānchí', 'настаивать, упорно идти', 'persist'], ['效率', 'xiàolǜ', 'эффективность', 'efficiency'], ['趋势', 'qūshì', 'тенденция', 'trend']]
+            : [['阐述', 'chǎnshù', 'излагать, разъяснять', 'elaborate'], ['宏观', 'hóngguān', 'макроэкономический', 'macro'], ['契合', 'qìhé', 'соответствовать', 'align with'], ['融会贯通', 'rónghuì guàntōng', 'освоить в совершенстве', 'master thoroughly']],
+          examples: [
+            lvl <= 3
+              ? ['因为下雨，所以我没去。', 'Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù.', 'Поскольку шёл дождь, я не пошёл.', 'Because it rained, I did not go.']
+              : ['只要坚持，就能看到进步。', 'Zhǐyào jiānchí, jiù néng kàn dào jìnbù.', 'Если не сдаваться, будет прогресс.', 'As long as you persist, you will see progress.']
+          ],
+          grammar: { formula: HSK_LEVELS[lvl-1].grammar.split(',')[0], ru: `Основные конструкции HSK ${lvl}: ${HSK_LEVELS[lvl-1].grammar}.`, en: `Core HSK ${lvl} structures: ${HSK_LEVELS[lvl-1].grammar}.`, zh: `HSK ${lvl} 核心语法：${HSK_LEVELS[lvl-1].grammar}。` },
+          practice: { q: { ru: 'Соберите предложение уровня ' + lvl, en: 'Assemble the HSK ' + lvl + ' sentence', zh: '组句练习' }, words: ['只要', '坚持', '就能', '进步'], answer: '只要坚持就能进步' },
+          quiz: [{ q: { ru: `Сколько слов в официальном списке HSK 3.0 для уровня ${lvl}?`, en: `How many cumulative words in HSK 3.0 for level ${lvl}?`, zh: `HSK 3.0 第${lvl}级累计词汇量？` }, opts: [String(HSK_LEVELS[lvl-1].words3), '150', '800', '4000'], a: 0, exp: { ru: `По стандарту HSK 3.0 (GF0025-2021): ${HSK_LEVELS[lvl-1].words3} слов.`, en: `Per HSK 3.0 (GF0025-2021): ${HSK_LEVELS[lvl-1].words3} words.`, zh: `按 HSK 3.0 标准为 ${HSK_LEVELS[lvl-1].words3} 词。` } }]
+        },
+        {
+          id: `hsk${lvl}-2`, hsk: lvl,
+          title: { ru: `HSK ${lvl}: Лексика и практика речи (2)`, en: `HSK ${lvl}: Vocabulary & Reading (2)`, zh: `HSK ${lvl} 词汇与阅读实践（二）` },
+          theory: {
+            ru: `Практический урок уровня HSK ${lvl}: закрепляем высокочастотную лексику (${HSK_LEVELS[lvl-1].sample}) и навыки экзамена (${loc(HSK_LEVELS[lvl-1].skills)}).`,
+            en: `Practical HSK ${lvl} lesson focusing on high-frequency vocabulary and exam skills (${loc(HSK_LEVELS[lvl-1].skills)}).`,
+            zh: `HSK ${lvl} 实践课：巩固高频词汇及考试技能（${loc(HSK_LEVELS[lvl-1].skills)}）。`
+          },
+          vocab: [['变化', 'biànhuà', 'изменение', 'change'], ['习惯', 'xíguàn', 'привычка', 'habit'], ['解决', 'jiějué', 'решать (проблему)', 'solve'], ['顺利', 'shùnlì', 'удачно, гладко', 'smoothly']],
+          examples: [['他很快适应了新生活。', 'Tā hěn kuài shìyìng le xīn shēnghuó.', 'Он быстро привык к новой жизни.', 'He quickly adapted to the new life.']],
+          grammar: { formula: '越来越 + Adj / Verb', ru: 'Указывает на постепенное усиление качества или действия.', en: 'Indicates progressive increase of a state or action.', zh: '表示程度随着时间逐渐加深。' },
+          practice: { q: { ru: 'Соберите: «Всё лучше и лучше»', en: 'Build: "Getting better and better"', zh: '组句' }, words: ['越来越', '好'], answer: '越来越好' },
+          quiz: [{ q: { ru: 'Что значит 解决?', en: 'What does 解决 mean?', zh: '“解决”的意思？' }, opts: ['Решать проблему', 'Привыкать', 'Готовить', 'Путешествовать'], a: 0, exp: { ru: '解决 (jiějué) — решать (задачу/проблему).', en: '解决 means to solve.', zh: '解决 = solve。' } }]
+        }
+      ])))
+    ];
+
+    // ---------------- PRONUNCIATION DATA ----------------
+    const INITIALS = ['b','p','m','f','d','t','n','l','g','k','h','j','q','x','zh','ch','sh','r','z','c','s','y','w'];
+    const FINALS = ['a','o','e','i','u','ü','ai','ei','ao','ou','an','en','ang','eng','ong','ia','ie','iao','iu','ian','in','iang','ing','iong','ua','uo','uai','ui','uan','un','uang','üe','üan','ün'];
+    const TONES = [
+      { num: 1, mark: 'mā', word: '妈', meaning: { ru: 'мама', en: 'mom', zh: '妈妈' }, desc: '55 · Высокий ровный', path: 'M 10 20 L 90 20' },
+      { num: 2, mark: 'má', word: '麻', meaning: { ru: 'конопля', en: 'hemp', zh: '芝麻/麻' }, desc: '35 · Восходящий', path: 'M 10 60 L 90 20' },
+      { num: 3, mark: 'mǎ', word: '马', meaning: { ru: 'лошадь', en: 'horse', zh: '小马' }, desc: '214 · Нисходяще-восходящий', path: 'M 10 50 Q 45 92 90 32' },
+      { num: 4, mark: 'mà', word: '骂', meaning: { ru: 'ругать', en: 'scold', zh: '骂人' }, desc: '51 · Резко нисходящий', path: 'M 10 18 L 90 82' },
+      { num: 5, mark: 'ma', word: '吗', meaning: { ru: 'вопр. частица', en: 'question particle', zh: '疑问助词' }, desc: 'Лёгкий нейтральный', path: 'M 50 55 m -6,0 a 6,6 0 1,0 12,0 a 6,6 0 1,0 -12,0', dot: true }
+    ];
+
+    // ---------------- HSK EXAMS ----------------
+    const HSK_EXAM_BANK = {
+      placement: [
+        { type: 'mc', q: { ru: '1. [HSK 1] Выберите перевод слова 谢谢:', en: '1. [HSK 1] Translate 谢谢:', zh: '1. [HSK 1] “谢谢”的意思：' }, opts: ['Привет', 'Спасибо', 'Пока', 'Извините'], a: 1, exp: '谢谢 (xièxie) = спасибо.' },
+        { type: 'mc', q: { ru: '2. [HSK 1] Как спросить «Сколько стоит?»', en: '2. [HSK 1] How to ask "How much?"', zh: '2. [HSK 1] 问价格：' }, opts: ['你在哪儿？', '多少钱？', '你几岁？', '你是谁？'], a: 1, exp: '多少钱？(Duōshao qián?)' },
+        { type: 'mc', q: { ru: '3. [HSK 2] Выберите правильную связку: ___下雨，所以我没去。', en: '3. [HSK 2] Pick the connector: ___下雨，所以我没去。', zh: '3. [HSK 2] 选择关联词：___下雨，所以我没去。' }, opts: ['因为', '但是', '虽然', '或者'], a: 0, exp: '因为…所以… (потому что… поэтому…).' },
+        { type: 'mc', q: { ru: '4. [HSK 3] Какой предлог обозначает действие над объектом (把/被)?', en: '4. [HSK 3] Which marker denotes active disposal?', zh: '4. [HSK 3] 把/被哪一个表示主动处置？' }, opts: ['被', '把', '比', '从'], a: 1, exp: '把-конструкция выносит объект перед глаголом.' },
+        { type: 'mc', q: { ru: '5. [HSK 4] Синоним выражения «адаптироваться»:', en: '5. [HSK 4] Which means "to adapt"?', zh: '5. [HSK 4] “adapt”的中文是：' }, opts: ['适应', '坚持', '证明', '安排'], a: 0, exp: '适应 (shìyìng) — адаптироваться.' },
+        { type: 'mc', q: { ru: '6. [HSK 5] Что означает слово 效率?', en: '6. [HSK 5] What does 效率 mean?', zh: '6. [HSK 5] “效率”的意思：' }, opts: ['Привычка', 'Эффективность', 'Случайность', 'Отношение'], a: 1, exp: '效率 (xiàolǜ) — эффективность.' },
+        { type: 'mc', q: { ru: '7. [HSK 7–9] Выберите значение 融会贯通:', en: '7. [HSK 7–9] Meaning of 融会贯通:', zh: '7. [HSK 7–9] “融会贯通”的意思：' }, opts: ['Поверхностно знать', 'Синтезировать и освоить в совершенстве', 'Спорить', 'Сомневаться'], a: 1, exp: '融会贯通 — объединить знания и достичь полного понимания.' }
+      ]
+    };
+
+    function getHskExamQuestions(level) {
+      if (level === 'placement') return HSK_EXAM_BANK.placement;
+      const lvlNum = Number(level);
+      const base = [
+        { type: 'listen', audio: lvlNum <= 2 ? '你好，我想喝茶。' : '无论遇到什么困难，我们都要坚持下去。', q: { ru: 'Аудирование: о чём говорится в фразе?', en: 'Listening: what is the sentence about?', zh: '听力理解：这句话说了什么？' }, opts: lvlNum <= 2 ? ['Хочу выпить чаю', 'Иду в школу', 'Очень холодно', 'Мне 20 лет'] : ['Нужно упорно идти вперёд', 'Пора ложиться спать', 'Сколько стоит книга?', 'Я забыл паспорт'], a: 0, exp: lvlNum <= 2 ? '我 (я) 想 (хочу) 喝 (пить) 茶 (чай).' : '坚持下去 — продолжать упорствовать.' },
+        { type: 'mc', q: { ru: `Чтение [HSK ${lvlNum}]: сколько всего иероглифов в HSK 3.0 для уровня ${lvlNum}?`, en: `Reading [HSK ${lvlNum}]: cumulative HSK 3.0 characters for level ${lvlNum}?`, zh: `阅读 [HSK ${lvlNum}]：HSK 3.0 累计汉字量？` }, opts: [String(HSK_LEVELS[Math.min(lvlNum,9)-1].chars3), '100', '450', '5000'], a: 0, exp: `Официальный стандарт HSK 3.0: ${HSK_LEVELS[Math.min(lvlNum,9)-1].chars3} иероглифов.` },
+        { type: 'mc', q: { ru: 'Распознавание иероглифов: выберите пиньинь для 学习', en: 'Character recognition: Pinyin for 学习', zh: '汉字识别：“学习”的拼音：' }, opts: ['xuéxí', 'xiězuò', 'xīngqī', 'xuéxiào'], a: 0, exp: '学习 (xuéxí) — учиться.' },
+        { type: 'mc', q: { ru: 'Перевод: «Пожалуйста, приходите завтра»', en: 'Translation: "Please come tomorrow"', zh: '翻译：“Please come tomorrow”' }, opts: ['请明天来。', '昨天去学校。', '现在八点。', '他不喝水。'], a: 0, exp: '请 (пожалуйста) 明天 (завтра) 来 (приходить).' },
+        { type: 'mc', q: { ru: 'Грамматика: выберите правильное отрицание прошедшего действия:', en: 'Grammar: negate a past action:', zh: '语法：否定过去的动作：' }, opts: ['没去', '不去', '不有', '不是'], a: 0, exp: 'Для прошлых действий используется 没 + V (没去).' }
+      ];
+      return base;
+    }
+
+    // ---------------- INDEPENDENT ENGLISH ACADEMY (CEFR A1–C2) ----------------
+    const CEFR_PROFILES = [
+      { id: 'A1', name: 'A1 — Beginner', words: '≈ 500–1 000', desc: { ru: 'Базовые фразы, знакомство, числа, повседневные потребности.', en: 'Basic phrases, introductions, numbers, everyday needs.', zh: '基础短语、自我介绍、数字与日常需求。' }, grammar: 'to be, Present Simple, a/an, plurals, can, prepositions of place' },
+      { id: 'A2', name: 'A2 — Elementary', words: '≈ 1 000–2 000', desc: { ru: 'Простые диалоги о работе, семье, покупках и планах.', en: 'Simple dialogues about work, family, shopping, and plans.', zh: '围绕工作、家庭、购物与计划的简单对话。' }, grammar: 'Past Simple, Present Continuous, comparatives, going to' },
+      { id: 'B1', name: 'B1 — Intermediate', words: '≈ 2 000–4 000', desc: { ru: 'Путешествия, описание опыта, аргументация простого мнения.', en: 'Travel, describing experiences, giving simple reasons.', zh: '旅行交流、描述经历并表达简单观点。' }, grammar: 'Present Perfect, First Conditional, passive voice, modals' },
+      { id: 'B2', name: 'B2 — Upper-Intermediate', words: '≈ 4 000–6 500', desc: { ru: 'Свободная беседа, понимание новостей, деловые письма.', en: 'Fluent conversation, understanding news, business writing.', zh: '流利交流、理解新闻及书写商务邮件。' }, grammar: 'Second/Third Conditionals, reported speech, phrasal verbs' },
+      { id: 'C1', name: 'C1 — Advanced', words: '≈ 6 500–10 000', desc: { ru: 'Сложные тексты, гибкий академический и профессиональный язык.', en: 'Complex texts, flexible academic and professional English.', zh: '复杂文本理解及灵活的学术、职场英语。' }, grammar: 'Inversion, cleft sentences, nuanced modality, discourse markers' },
+      { id: 'C2', name: 'C2 — Proficiency', words: '≈ 10 000+', desc: { ru: 'Почти свободное владение на уровне носителя в любых контекстах.', en: 'Near-native mastery across virtually all contexts.', zh: '接近母语者水平的综合英语运用能力。' }, grammar: 'Stylistic precision, idioms, rhetoric, subtle register control' }
+    ];
+
+    const EN_LESSONS = [
+      { id: 'en-a1-1', lvl: 'A1', title: 'To Be & Introductions', vocab: [['Hello', '/həˈloʊ/', 'Привет', '你好'], ['Name', '/neɪm/', 'Имя', '名字'], ['Student', '/ˈstuːdənt/', 'Студент', '学生'], ['From', '/frəm/', 'Из', '来自']], grammar: 'I am / You are / He is / She is / They are', reading: 'Hi! My name is Anna. I am from Moscow. I am a student and I like learning languages.', q: 'Where is Anna from?', opts: ['London', 'Moscow', 'Beijing'], a: 1, writing: 'Write 3 sentences introducing yourself (name, city, hobby).' },
+      { id: 'en-a1-2', lvl: 'A1', title: 'Daily Routines & Present Simple', vocab: [['Wake up', '/weɪk ʌp/', 'Просыпаться', '起床'], ['Work', '/wɜːrk/', 'Работать', '工作'], ['Breakfast', '/ˈbrekfəst/', 'Завтрак', '早餐'], ['Always', '/ˈɔːlweɪz/', 'Всегда', '总是']], grammar: 'He/She/It + Verb + s/es (She works every day).', reading: 'Mark wakes up at 7 AM. He drinks coffee and goes to work by bus.', q: 'What does Mark drink?', opts: ['Tea', 'Coffee', 'Juice'], a: 1, writing: 'Describe your morning routine in 3–4 sentences.' },
+      { id: 'en-a1-3', lvl: 'A1', title: 'Food, Shopping & Countable Nouns', vocab: [['Coffee', '/ˈkɔːfi/', 'Кофе', '咖啡'], ['Apple', '/ˈæpəl/', 'Яблоко', '苹果'], ['Price', '/praɪs/', 'Цена', '价格'], ['Cheap', '/tʃiːp/', 'Дешёвый', '便宜']], grammar: 'How many (countable) vs How much (uncountable).', reading: 'I would like two apples and a cup of coffee, please. How much is it?', q: 'What does the speaker want to buy?', opts: ['Two apples and coffee', 'Tea and bread', 'Water'], a: 0, writing: 'Write a short café order dialogue.' },
+      { id: 'en-a1-4', lvl: 'A1', title: 'Places & Directions', vocab: [['Station', '/ˈsteɪʃən/', 'Станция', '车站'], ['Left', '/left/', 'Налево', '左'], ['Right', '/raɪt/', 'Направо', '右'], ['Near', '/nɪr/', 'Рядом', '附近']], grammar: 'There is / There are; turn left / go straight.', reading: 'The subway station is near the bank. Go straight and turn left.', q: 'Where is the subway station?', opts: ['Near the bank', 'In the park', 'Behind the hotel'], a: 0, writing: 'Explain how to get from your home to the nearest store.' },
+      { id: 'en-a1-5', lvl: 'A1', title: 'Past Simple Stories', vocab: [['Yesterday', '/ˈjestərdeɪ/', 'Вчера', '昨天'], ['Went', '/went/', 'Пошёл (go)', '去了'], ['Saw', '/sɔː/', 'Увидел (see)', '看见'], ['Happy', '/ˈhæpi/', 'Счастливый', '开心']], grammar: 'Regular: +ed (worked). Irregular: go→went, see→saw.', reading: 'Yesterday I went to the cinema with my friend. We saw a great movie.', q: 'Where did they go yesterday?', opts: ['Cinema', 'School', 'Airport'], a: 0, writing: 'Write 3 sentences about what you did yesterday.' },
+      { id: 'en-a1-6', lvl: 'A1', title: 'Future Plans & Travel', vocab: [['Travel', '/ˈtrævəl/', 'Путешествовать', '旅行'], ['Ticket', '/ˈtɪkɪt/', 'Билет', '票'], ['Tomorrow', '/təˈmɔːroʊ/', 'Завтра', '明天'], ['Hotel', '/hoʊˈtel/', 'Отель', '酒店']], grammar: 'be going to + verb (I am going to visit Beijing).', reading: 'Next month I am going to travel to China. I already bought my ticket.', q: 'When is the trip?', opts: ['Last week', 'Next month', 'Yesterday'], a: 1, writing: 'Write 3 plans for your next weekend or trip.' },
+      ...['A2','B1','B2','C1','C2'].map(lvl => ({
+        id: `en-${lvl.toLowerCase()}-1`,
+        lvl,
+        title: `${lvl} Core Skills & Fluency`,
+        vocab: lvl === 'A2' ? [['Schedule', '/ˈskedʒuːl/', 'Расписание', '日程'], ['Improve', '/ɪmˈpruːv/', 'Улучшать', '提高']] : [['Perspective', '/pərˈspektɪv/', 'Перспектива', '视角'], ['Substantial', '/səbˈstænʃəl/', 'Существенный', '重大的']],
+        grammar: CEFR_PROFILES.find(p => p.id === lvl).grammar,
+        reading: `This ${lvl} graded passage develops reading comprehension, contextual vocabulary, and structured expression tailored to the ${lvl} CEFR profile.`,
+        q: `Which CEFR profile is this lesson for?`,
+        opts: [lvl, 'A0', 'Z9'],
+        a: 0,
+        writing: `Write a short paragraph appropriate for CEFR level ${lvl} describing one goal you want to achieve this year.`
+      }))
+    ];
+
+    const EN_EXAM_BANK = {
+      placement: [
+        { q: '1. [A1] She ___ a teacher.', opts: ['am', 'is', 'are'], a: 1, exp: 'With "she", use "is".' },
+        { q: '2. [A2] Yesterday we ___ to the park.', opts: ['go', 'went', 'gone'], a: 1, exp: 'Past Simple of "go" is "went".' },
+        { q: '3. [B1] I have lived here ___ 2021.', opts: ['since', 'for', 'during'], a: 0, exp: 'Use "since" with a starting point in time.' },
+        { q: '4. [B2] If I ___ more time, I would learn Japanese.', opts: ['have', 'had', 'will have'], a: 1, exp: 'Second Conditional uses Past Simple in the if-clause.' },
+        { q: '5. [C1] Never ___ such an inspiring speech.', opts: ['I heard', 'have I heard', 'I have heard'], a: 1, exp: 'Negative adverbial "Never" triggers inversion.' },
+        { q: '6. [C2] The policy was implemented to ___ long-term growth.', opts: ['foster', 'blunder', 'squander'], a: 0, exp: '"Foster" means encourage/promote development.' }
+      ]
+    };
+
+    // ---------------- STATEFUL UI VARIABLES ----------------
+    let currentRoute = 'home';
+    let selectedLessonId = state.lastLessonId || 'hsk1-1';
+    let activeLessonTab = 'theory';
+    let charFilterHsk = 'all';
+    let charSearchQuery = '';
+    let selectedChar = CHARACTERS[0];
+    let flashDeck = 'all';
+    let flashIndex = 0;
+    let flashFlipped = false;
+    let activeExam = null; // { kind: 'zh'|'en', level, questions, answers: {}, flagged: {}, idx: 0, secsLeft, timerId, finished: false }
+    let enActiveTab = 'lessons';
+    let enSelectedLessonId = 'en-a1-1';
+    let toneQuizCurrent = TONES[0];
+    let listeningQuizCurrent = null;
+
+    // ---------------- NAVIGATION & SHELL RENDER ----------------
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const isActive = currentRoute === item.id;
+        const cls = isActive ? (item.isEn ? 'nav-item en-active' : 'nav-item active') : 'nav-item';
+        return `<button class="${cls}" onclick="navigate('${item.id}')">
+          <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">${item.icon}</svg>
+          <span>${t(item.key)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function updateTopBar() {
+      document.getElementById('topXp').textContent = `⭐ ${state.xp} XP`;
+      document.getElementById('topStreak').textContent = `🔥 ${state.streak} ${t('days')}`;
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === state.lang);
+      });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      document.getElementById('footerCopyrightText').textContent = t('footer_copy');
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeIcon').innerHTML = state.theme === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      updateTopBar();
+      renderSidebar();
+      renderPage();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      updateTopBar();
+    }
+
+    function toggleNotificationsQuick() {
+      state.notifications = !state.notifications;
+      saveState();
+      showToast(state.notifications ? '🔔 Напоминания включены / Reminders ON' : '🔕 Напоминания выключены / Reminders OFF');
+      if (state.notifications && 'Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch (e) {}
+      }
+    }
+
+    function navigate(route) {
+      if (activeExam && activeExam.timerId && route !== 'hsk-exams' && route !== 'english-exams') {
+        clearInterval(activeExam.timerId);
+        activeExam.timerId = null;
+      }
+      currentRoute = route;
+      toggleSidebar(false);
+      renderSidebar();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------------- GLOBAL SEARCH ----------------
+    function initGlobalSearch() {
+      const inp = document.getElementById('globalSearch');
+      const dd = document.getElementById('searchDropdown');
+      inp.addEventListener('input', () => {
+        const q = inp.value.trim().toLowerCase();
+        if (!q) { dd.classList.remove('open'); return; }
+        const results = [];
+        ZH_LESSONS.forEach(l => {
+          const title = loc(l.title);
+          if (title.toLowerCase().includes(q) || (`hsk ${l.hsk}`).includes(q)) {
+            results.push({ label: title, tag: `HSK ${l.hsk}`, action: () => { selectedLessonId = l.id; state.lastLessonId = l.id; navigate('lessons'); } });
+          }
+        });
+        CHARACTERS.forEach(ch => {
+          if (ch.c.includes(q) || ch.p.toLowerCase().includes(q) || ch.ru.toLowerCase().includes(q) || ch.en.toLowerCase().includes(q)) {
+            results.push({ label: `${ch.c} (${ch.p}) — ${state.lang==='en'?ch.en:ch.ru}`, tag: `HSK ${ch.hsk}`, action: () => { selectedChar = ch; navigate('characters'); } });
+          }
+        });
+        EN_LESSONS.forEach(l => {
+          if (l.title.toLowerCase().includes(q) || l.lvl.toLowerCase().includes(q)) {
+            results.push({ label: l.title, tag: `EN ${l.lvl}`, action: () => { state.englishProfile = l.lvl; enSelectedLessonId = l.id; navigate('english'); } });
+          }
+        });
+        if (!results.length) {
+          dd.innerHTML = `<div style="padding:10px;color:var(--text-muted);font-size:13px;">Ничего не найдено / No results</div>`;
+        } else {
+          dd.innerHTML = results.slice(0, 12).map((r, i) =>
+            `<div class="search-result" data-idx="${i}"><span>${r.label}</span><span class="search-tag">${r.tag}</span></div>`
+          ).join('');
+          dd.querySelectorAll('.search-result').forEach(el => {
+            el.addEventListener('click', () => {
+              results[Number(el.dataset.idx)].action();
+              dd.classList.remove('open');
+              inp.value = '';
+            });
+          });
+        }
+        dd.classList.add('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-box')) dd.classList.remove('open');
+      });
+    }
+
+    // ---------------- COPYRIGHT MODAL ----------------
+    function openCopyrightModal() {
+      openModal(`
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:20px;">© ${t('copyright_modal_title')}</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-weight:700;color:var(--accent);margin-top:0;">HSK Academy — Создал Тимур Оч (Timur Och)</p>
+        <p style="color:var(--text-secondary);font-size:14px;">${t('footer_copy')}</p>
+        <ul style="font-size:13.5px;color:var(--text-secondary);padding-left:18px;line-height:1.7;">
+          <li>Автор проекта и архитектуры: <strong>Тимур Оч</strong>.</li>
+          <li>Дизайн, программный код, структура курсов и интерактивные тренажёры защищены авторским правом (© 2026).</li>
+          <li>Копирование, перепродажа или распространение без письменного разрешения автора запрещено.</li>
+          <li>Данные о требованиях HSK приведены в образовательных целях по официальному стандарту HSK 3.0 (GF0025-2021) и действующему HSK 2.0.</li>
+        </ul>
+        <div style="text-align:right;margin-top:16px;">
+          <button class="btn btn-primary" onclick="closeModal()">OK</button>
+        </div>
+      `);
+    }
+
+    // ---------------- PAGE ROUTER ----------------
+    function renderPage() {
+      const main = document.getElementById('mainContent');
+      switch (currentRoute) {
+        case 'home': main.innerHTML = viewHome(); break;
+        case 'chinese': main.innerHTML = viewChineseHub(); break;
+        case 'hsk-levels': main.innerHTML = viewHskLevels(); break;
+        case 'lessons': main.innerHTML = viewLessons(); break;
+        case 'characters': main.innerHTML = viewCharacters(); initCharCanvas(); break;
+        case 'pronunciation': main.innerHTML = viewPronunciation(); break;
+        case 'flashcards': main.innerHTML = viewFlashcards(); break;
+        case 'hsk-exams': main.innerHTML = viewHskExams(); break;
+        case 'english': main.innerHTML = viewEnglishAcademy(); break;
+        case 'english-exams': main.innerHTML = viewEnglishExams(); break;
+        case 'study-plan': main.innerHTML = viewStudyPlan(); break;
+        case 'progress': main.innerHTML = viewProgress(); drawProgressCharts(); break;
+        case 'favorites': main.innerHTML = viewFavorites(); break;
+        case 'settings': main.innerHTML = viewSettings(); break;
+        default: main.innerHTML = viewHome();
+      }
+    }
+
+    // ---------------- 1. HOME ----------------
+    function viewHome() {
+      const totalLessons = ZH_LESSONS.length;
+      const done = state.completedLessons.length;
+      const pct = Math.round((done / totalLessons) * 100);
+      const goalPct = Math.min(100, Math.round((state.todayMin / (state.dailyGoalMin || 20)) * 100));
+      const today = new Date();
+      const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+      const firstDay = (new Date(today.getFullYear(), today.getMonth(), 1).getDay() + 6) % 7;
+      const calCells = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d => `<div class="cal-cell head">${d}</div>`).join('') +
+        '<div></div>'.repeat(firstDay) +
+        Array.from({ length: daysInMonth }, (_, i) => {
+          const day = i + 1;
+          const iso = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+          const isToday = day === today.getDate();
+          const active = state.activeDays.includes(iso);
+          return `<div class="cal-cell ${active?'active':''} ${isToday?'today':''}">${day}</div>`;
+        }).join('');
+
+      const badges = [
+        { id: 'first_visit', icon: '🚀', label: 'Старт / Start' },
+        { id: 'first_lesson', icon: '📖', label: 'Первый урок' },
+        { id: 'five_lessons', icon: '🏅', label: '5 уроков' },
+        { id: 'streak_3', icon: '🔥', label: 'Серия 3 дня' },
+        { id: 'vocab_5', icon: '⭐', label: '5 слов в избр.' },
+        { id: 'hsk_exam_pass', icon: '🎓', label: 'Экзамен HSK' },
+        { id: 'en_explorer', icon: '🇬🇧', label: 'English Explorer' },
+        { id: 'bilingual', icon: '🌍', label: 'Билингв' }
+      ];
+
+      return `
+        <section class="hero-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+            <div>
+              <span class="badge badge-red">HSK Academy · HSK 1–9</span>
+              <h1 style="margin:10px 0 6px;font-size:30px;letter-spacing:-0.03em;">${t('welcome')}, ${state.userName}! ${state.avatar}</h1>
+              <p style="margin:0;color:var(--text-secondary);">Активная цель: <strong>HSK ${state.activeHskLevel}</strong> · English: <strong>${state.englishProfile}</strong></p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="btn btn-primary" onclick="selectedLessonId='hsk${state.activeHskLevel}-1';navigate('lessons')">${t('start_learning')}</button>
+              <button class="btn btn-secondary" onclick="selectedLessonId=state.lastLessonId;navigate('lessons')">${t('continue_learning')}</button>
+            </div>
+          </div>
+          <div style="margin-top:18px;">
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:8px;">Выбор уровня HSK / HSK Level:</div>
+            <div class="pill-row">
+              ${HSK_LEVELS.map(l => `<button class="pill ${state.activeHskLevel===l.level?'active':''}" onclick="state.activeHskLevel=${l.level};saveState();renderPage()">HSK ${l.level}</button>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <div class="grid grid-4" style="margin-bottom:18px;">
+          <div class="card">
+            <div style="font-size:12.5px;color:var(--text-muted);">${t('overall_progress')}</div>
+            <div class="tabular" style="font-size:26px;font-weight:800;margin:4px 0 8px;">${pct}%</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="card">
+            <div style="font-size:12.5px;color:var(--text-muted);">${t('learned_chars')}</div>
+            <div class="tabular" style="font-size:26px;font-weight:800;margin:4px 0 8px;">${state.favoritesZhWords.length + done * 4}</div>
+            <div class="progress-track"><div class="progress-fill green" style="width:${Math.min(100, (state.favoritesZhWords.length + done * 4))}%"></div></div>
+          </div>
+          <div class="card">
+            <div style="font-size:12.5px;color:var(--text-muted);">${t('completed_lessons')}</div>
+            <div class="tabular" style="font-size:26px;font-weight:800;margin:4px 0 8px;">${done} / ${totalLessons}</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="card">
+            <div style="font-size:12.5px;color:var(--text-muted);">${t('daily_goal')}</div>
+            <div class="tabular" style="font-size:26px;font-weight:800;margin:4px 0 8px;">${state.todayMin} / ${state.dailyGoalMin} ${t('minutes')}</div>
+            <div class="progress-track"><div class="progress-fill blue" style="width:${goalPct}%"></div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <h3 style="margin:0 0 14px;font-size:16px;">📅 ${t('study_calendar')}</h3>
+            <div class="calendar-grid">${calCells}</div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 14px;font-size:16px;">🏆 ${t('achievements')}</h3>
+            <div class="grid grid-4" style="gap:10px;">
+              ${badges.map(b => {
+                const earned = state.achievements.includes(b.id);
+                return `<div style="padding:10px 6px;border-radius:12px;border:1px solid var(--border);text-align:center;opacity:${earned?1:0.38};background:${earned?'var(--accent-soft)':'var(--surface-2)'};">
+                  <div style="font-size:22px;">${b.icon}</div>
+                  <div style="font-size:11px;font-weight:600;margin-top:4px;">${b.label}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="card clickable" onclick="openMistakesModal()">
+            <div style="font-size:22px;">🛠️</div>
+            <h4 style="margin:8px 0 4px;">${t('mistakes_mode')}</h4>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">Ошибок в очереди: ${state.mistakesZh.length}</p>
+          </div>
+          <div class="card clickable" onclick="navigate('english')" style="border-color:rgba(29,78,216,0.25);">
+            <div style="font-size:22px;">🇬🇧</div>
+            <h4 style="margin:8px 0 4px;">English Academy (${state.englishProfile})</h4>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">CEFR A1–C2 · Независимый модуль</p>
+          </div>
+          <div class="card clickable" onclick="navigate('study-plan')">
+            <div style="font-size:22px;">🗓️</div>
+            <h4 style="margin:8px 0 4px;">${t('nav_study_plan')}</h4>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">Персональный график подготовки</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 2. CHINESE HUB ----------------
+    function viewChineseHub() {
+      return `
+        <div class="page-header">
+          <div><h1 class="page-title">${t('nav_chinese')}</h1><p class="page-sub">Комплексная подготовка по китайскому языку и экзамену HSK 1–9</p></div>
+        </div>
+        <div class="grid grid-3">
+          ${[
+            { id: 'hsk-levels', icon: '📊', t: t('nav_hsk_levels'), d: 'HSK 1–9, сравнение HSK 2.0 vs 3.0' },
+            { id: 'lessons', icon: '📖', t: t('nav_lessons'), d: `${ZH_LESSONS.length} интерактивных уроков` },
+            { id: 'characters', icon: '字', t: t('nav_characters'), d: `${CHARACTERS.length}+ иероглифов с прописями` },
+            { id: 'pronunciation', icon: '🔊', t: t('nav_pronunciation'), d: 'Пиньинь, тоны, тренажёр слуха' },
+            { id: 'flashcards', icon: '🗂️', t: t('nav_flashcards'), d: 'Интервальное повторение SM-2' },
+            { id: 'hsk-exams', icon: '✅', t: t('nav_hsk_exams'), d: 'Пробные экзамены + тест уровня' }
+          ].map(x => `<div class="card clickable" onclick="navigate('${x.id}')">
+            <div style="font-size:28px;font-weight:800;color:var(--accent);">${x.icon}</div>
+            <h3 style="margin:10px 0 4px;">${x.t}</h3>
+            <p style="margin:0;font-size:13.5px;color:var(--text-muted);">${x.d}</p>
+          </div>`).join('')}
+        </div>
+      `;
+    }
+
+    // ---------------- 3. HSK LEVELS 1–9 + 2.0 VS 3.0 ----------------
+    function viewHskLevels() {
+      return `
+        <div class="page-header">
+          <div><h1 class="page-title">${t('nav_hsk_levels')}</h1><p class="page-sub">Официальные требования HSK 3.0 (GF0025-2021) и действующий формат HSK 2.0</p></div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;border-left:4px solid var(--accent);">
+          <h3 style="margin:0 0 8px;">HSK 2.0 vs HSK 3.0 — В чём разница?</h3>
+          <div class="grid grid-2" style="font-size:13.5px;">
+            <div>
+              <strong>HSK 2.0 (старая система, 6 уровней):</strong>
+              <p style="margin:4px 0;color:var(--text-secondary);">Словарный запас: 150 / 300 / 600 / 1 200 / 2 500 / 5 000 слов. Проходной балл: 120/200 (уровни 1–2) и 180/300 (уровни 3–6).</p>
+            </div>
+            <div>
+              <strong>HSK 3.0 (GF0025-2021, «3 ступени, 9 уровней»):</strong>
+              <p style="margin:4px 0;color:var(--text-secondary);">初等 (1–3), 中等 (4–6), 高等 (7–9). Итоговые цели: 500 → 1 272 → 2 245 → 3 245 → 4 316 → 5 456 → 11 092 слов и 3 000 иероглифов. Уровни 7–9 сдаются <strong>единым экзаменом (~210 мин)</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-3">
+          ${HSK_LEVELS.map(l => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="badge badge-red">HSK ${l.level}</span>
+                <span style="font-size:11.5px;color:var(--text-muted);">${l.stage}</span>
+              </div>
+              <p style="font-size:13.5px;margin:6px 0 10px;">${loc(l.desc)}</p>
+              <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.65;">
+                <div><strong>Слов (HSK 3.0):</strong> ${l.words3.toLocaleString()} ${typeof l.words2==='number'?`<span style="color:var(--text-muted);">(2.0: ${l.words2})</span>`:''}</div>
+                <div><strong>Иероглифов:</strong> ${l.chars3.toLocaleString()}</div>
+                <div><strong>Навыки:</strong> ${loc(l.skills)}</div>
+                <div><strong>Время:</strong> ${l.duration}</div>
+                <div><strong>Проходной балл:</strong> ${l.pass}</div>
+                <div><strong>Подготовка:</strong> ${l.prep}</div>
+              </div>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="selectedLessonId='hsk${l.level}-1';navigate('lessons')">Уроки HSK ${l.level}</button>
+                <button class="btn btn-secondary btn-sm" onclick="openHskDetail(${l.level})">Подробнее</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openHskDetail(lvl) {
+      const l = HSK_LEVELS.find(x => x.level === lvl);
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">HSK ${l.level} — ${l.stage}</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div style="font-size:14px;line-height:1.7;">
+          <p>${loc(l.desc)}</p>
+          <p><strong>Слова (HSK 3.0):</strong> ${l.words3} · <strong>Иероглифы:</strong> ${l.chars3}</p>
+          <p><strong>Примеры слов:</strong> <span class="zh">${l.sample}</span></p>
+          <p><strong>Грамматика:</strong> ${l.grammar}</p>
+          <p><strong>Регистрация и сдача:</strong> ${loc(l.reg)}</p>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+          <button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+          <button class="btn btn-primary" onclick="closeModal();startHskExam(${l.level>=7?7:l.level})">Экзамен HSK ${l.level>=7?'7–9':l.level}</button>
+        </div>
+      `);
+    }
+
+    // ---------------- 4. CHINESE LESSONS ----------------
+    function viewLessons() {
+      const lesson = ZH_LESSONS.find(l => l.id === selectedLessonId) || ZH_LESSONS[0];
+      const idx = ZH_LESSONS.findIndex(l => l.id === lesson.id);
+      const isDone = state.completedLessons.includes(lesson.id);
+      const isFav = state.favoritesZhLessons.includes(lesson.id);
+      const hskLessons = ZH_LESSONS.filter(l => l.hsk === lesson.hsk);
+
+      let tabBody = '';
+      if (activeLessonTab === 'theory') {
+        tabBody = `<p style="font-size:15px;line-height:1.7;">${loc(lesson.theory)}</p>`;
+      } else if (activeLessonTab === 'vocab') {
+        tabBody = `<div class="table-wrap"><table><thead><tr><th>中文</th><th>Pinyin</th><th>Перевод</th><th></th></tr></thead><tbody>
+          ${lesson.vocab.map(v => {
+            const f = state.favoritesZhWords.includes(v[0]);
+            return `<tr>
+              <td class="zh" style="font-size:20px;font-weight:700;">${v[0]}</td>
+              <td>${v[1]}</td>
+              <td>${state.lang==='en'?v[3]:v[2]}</td>
+              <td style="text-align:right;white-space:nowrap;">
+                <button class="btn btn-sm btn-secondary" onclick="speak('${v[0]}','zh-CN')">🔊</button>
+                <button class="btn btn-sm ${f?'btn-primary':'btn-outline'}" onclick="toggleFavWord('${v[0]}')">${f?'★':'☆'}</button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody></table></div>`;
+      } else if (activeLessonTab === 'examples') {
+        tabBody = lesson.examples.map(e => `
+          <div class="card" style="margin-bottom:10px;background:var(--surface-2);">
+            <div class="zh" style="font-size:20px;font-weight:700;">${e[0]}</div>
+            <div style="color:var(--accent);font-size:13.5px;margin:2px 0;">${e[1]}</div>
+            <div style="font-size:14px;color:var(--text-secondary);">${state.lang==='en'?e[3]:e[2]}</div>
+            <button class="btn btn-sm btn-secondary" style="margin-top:8px;" onclick="speak('${e[0]}','zh-CN')">🔊 ${t('listen')}</button>
+          </div>
+        `).join('');
+      } else if (activeLessonTab === 'grammar') {
+        tabBody = `<div class="card" style="background:var(--accent-soft);border-color:transparent;">
+          <div style="font-weight:800;font-size:16px;margin-bottom:6px;color:var(--accent);">${lesson.grammar.formula}</div>
+          <p style="margin:0;font-size:14.5px;">${loc(lesson.grammar)}</p>
+        </div>`;
+      } else if (activeLessonTab === 'practice') {
+        tabBody = `<div>
+          <p style="font-weight:600;">${loc(lesson.practice.q)}</p>
+          <div id="practiceOut" style="min-height:46px;padding:8px;border:2px dashed var(--border-strong);border-radius:12px;margin-bottom:10px;font-size:18px;" class="zh"></div>
+          <div id="practiceBank">
+            ${lesson.practice.words.map((w, i) => `<button class="word-tile zh" onclick="appendPracticeWord(this,'${w}')">${w}</button>`).join('')}
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="checkPractice('${lesson.practice.answer}')">Проверить</button>
+            <button class="btn btn-secondary btn-sm" onclick="renderPage()">${t('clear')}</button>
+          </div>
+          <div id="practiceFeedback" style="margin-top:10px;font-weight:600;"></div>
+        </div>`;
+      } else if (activeLessonTab === 'quiz') {
+        tabBody = lesson.quiz.map((q, qi) => `
+          <div class="card" style="margin-bottom:12px;background:var(--surface-2);">
+            <div style="font-weight:700;margin-bottom:10px;">${loc(q.q)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${q.opts.map((o, oi) => `<button class="btn btn-secondary btn-sm" onclick="answerLessonQuiz('${lesson.id}',${qi},${oi})">${o}</button>`).join('')}
+            </div>
+            <div id="lquiz-fb-${qi}" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+          </div>
+        `).join('');
+      }
+
+      return `
+        <div class="page-header">
+          <div>
+            <span class="badge badge-red">HSK ${lesson.hsk}</span>
+            <h1 class="page-title" style="margin-top:6px;">${loc(lesson.title)}</h1>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm ${isFav?'btn-primary':'btn-outline'}" onclick="toggleFavLesson('${lesson.id}')">${isFav?'★ '+t('saved_fav'):'☆ '+t('save_fav')}</button>
+            <button class="btn btn-sm ${isDone?'btn-success':'btn-primary'}" onclick="completeLesson('${lesson.id}')">${isDone?'✓ Пройден':t('btn_complete')}</button>
+          </div>
+        </div>
+
+        <div class="pill-row" style="margin-bottom:14px;">
+          ${HSK_LEVELS.map(l => `<button class="pill ${lesson.hsk===l.level?'active':''}" onclick="selectedLessonId='hsk${l.level}-1';state.lastLessonId=selectedLessonId;saveState();renderPage()">HSK ${l.level}</button>`).join('')}
+        </div>
+        <div class="pill-row" style="margin-bottom:18px;">
+          ${hskLessons.map((l, i) => `<button class="pill ${l.id===lesson.id?'active':''}" onclick="selectedLessonId='${l.id}';state.lastLessonId='${l.id}';saveState();renderPage()">${i+1}. ${loc(l.title)}</button>`).join('')}
+        </div>
+
+        <div class="card">
+          <div class="tabs">
+            ${[['theory',t('theory')],['vocab',t('vocab')],['examples',t('examples')],['grammar',t('grammar')],['practice',t('practice')],['quiz',t('mini_test')]].map(([id,lbl]) =>
+              `<button class="tab-btn ${activeLessonTab===id?'active':''}" onclick="activeLessonTab='${id}';renderPage()">${lbl}</button>`
+            ).join('')}
+          </div>
+          ${tabBody}
+          <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-secondary btn-sm" ${idx===0?'disabled':''} onclick="selectedLessonId='${ZH_LESSONS[Math.max(0,idx-1)].id}';renderPage()">← ${t('btn_prev')}</button>
+              <button class="btn btn-secondary btn-sm" onclick="activeLessonTab='theory';renderPage()">${t('btn_review')}</button>
+              <button class="btn btn-outline btn-sm" onclick="completeLesson('${lesson.id}',true)">${t('btn_know')}</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="selectedLessonId='${ZH_LESSONS[Math.min(ZH_LESSONS.length-1,idx+1)].id}';renderPage()">${t('btn_skip')}</button>
+              <button class="btn btn-primary btn-sm" onclick="selectedLessonId='${ZH_LESSONS[Math.min(ZH_LESSONS.length-1,idx+1)].id}';renderPage()">${t('btn_next')} →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function appendPracticeWord(btn, w) {
+      document.getElementById('practiceOut').textContent += w;
+      btn.classList.add('used');
+    }
+    function checkPractice(ans) {
+      const val = document.getElementById('practiceOut').textContent.trim();
+      const fb = document.getElementById('practiceFeedback');
+      if (val === ans) {
+        fb.style.color = 'var(--success)';
+        fb.textContent = '✓ Верно! +10 XP';
+        addXP(10, 'Практика урока');
+      } else {
+        fb.style.color = 'var(--accent)';
+        fb.textContent = `✕ Попробуйте снова. Правильно: ${ans}`;
+      }
+    }
+    function answerLessonQuiz(lessonId, qi, oi) {
+      const lesson = ZH_LESSONS.find(l => l.id === lessonId);
+      const q = lesson.quiz[qi];
+      const fb = document.getElementById(`lquiz-fb-${qi}`);
+      if (oi === q.a) {
+        fb.style.color = 'var(--success)';
+        fb.textContent = `✓ Верно! ${loc(q.exp)} (+10 XP)`;
+        addXP(10, `Тест: ${loc(lesson.title)}`);
+      } else {
+        fb.style.color = 'var(--accent)';
+        fb.textContent = `✕ Неверно. ${loc(q.exp)}`;
+        state.mistakesZh.push({ prompt: loc(q.q), answer: q.opts[q.a], explanation: loc(q.exp), source: loc(lesson.title) });
+        saveState();
+      }
+    }
+    function completeLesson(id, silent = false) {
+      if (!state.completedLessons.includes(id)) {
+        state.completedLessons.push(id);
+        state.todayMin += 5;
+        state.todayWords += 3;
+        addXP(25, `Урок завершён (${id})`);
+      }
+      if (!silent) showToast('✓ Урок отмечен как пройденный! +25 XP');
+      renderPage();
+    }
+    function toggleFavWord(w) {
+      const i = state.favoritesZhWords.indexOf(w);
+      if (i >= 0) state.favoritesZhWords.splice(i, 1); else state.favoritesZhWords.push(w);
+      saveState(); renderPage();
+    }
+    function toggleFavLesson(id) {
+      const i = state.favoritesZhLessons.indexOf(id);
+      if (i >= 0) state.favoritesZhLessons.splice(i, 1); else state.favoritesZhLessons.push(id);
+      saveState(); renderPage();
+    }
+
+    // ---------------- 5. CHARACTERS + STROKE CANVAS ----------------
+    function viewCharacters() {
+      const list = CHARACTERS.filter(ch => {
+        if (charFilterHsk === 'fav' && !state.favoritesZhWords.includes(ch.c)) return false;
+        if (charFilterHsk !== 'all' && charFilterHsk !== 'fav' && ch.hsk !== Number(charFilterHsk)) return false;
+        if (charSearchQuery) {
+          const q = charSearchQuery.toLowerCase();
+          return ch.c.includes(q) || ch.p.toLowerCase().includes(q) || ch.ru.toLowerCase().includes(q) || ch.en.toLowerCase().includes(q);
+        }
+        return true;
+      });
+      const isFav = state.favoritesZhWords.includes(selectedChar.c);
+      return `
+        <div class="page-header">
+          <div><h1 class="page-title">${t('nav_characters')}</h1><p class="page-sub">${CHARACTERS.length} иероглифов с пиньинем, правилами черт и интерактивной прописью</p></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <input type="text" style="max-width:280px;" placeholder="Поиск: 你, ni, привет..." value="${charSearchQuery}" oninput="charSearchQuery=this.value;renderPage()" />
+          <div class="pill-row">
+            <button class="pill ${charFilterHsk==='all'?'active':''}" onclick="charFilterHsk='all';renderPage()">Все</button>
+            <button class="pill ${charFilterHsk==='fav'?'active':''}" onclick="charFilterHsk='fav';renderPage()">★ Избр.</button>
+            ${[1,2,3,4,5,6,7,8,9].map(h => `<button class="pill ${charFilterHsk===String(h)?'active':''}" onclick="charFilterHsk='${h}';renderPage()">${h}</button>`).join('')}
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card" style="max-height:540px;overflow-y:auto;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;">
+              ${list.map(ch => `
+                <button class="pinyin-tile" style="padding:10px 4px;${selectedChar.c===ch.c?'border-color:var(--accent);background:var(--accent-soft);':''}" onclick="selectedChar=CHARACTERS.find(x=>x.c==='${ch.c}');renderPage()">
+                  <div class="zh" style="font-size:26px;">${ch.c}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">${ch.p}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card" style="text-align:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge badge-red">HSK ${selectedChar.hsk} · Тон ${selectedChar.tone} · ${selectedChar.strokes} черт</span>
+              <button class="btn btn-sm ${isFav?'btn-primary':'btn-outline'}" onclick="toggleFavWord('${selectedChar.c}')">${isFav?'★':'☆'}</button>
+            </div>
+            <div class="zh" style="font-size:74px;font-weight:700;line-height:1.15;margin:10px 0 4px;">${selectedChar.c}</div>
+            <div style="font-size:20px;font-weight:700;color:var(--accent);">${selectedChar.p}</div>
+            <div style="font-size:15px;color:var(--text-secondary);margin-bottom:10px;">${selectedChar.ru} · ${selectedChar.en}</div>
+            <button class="btn btn-secondary btn-sm" onclick="speak('${selectedChar.c}','zh-CN')">🔊 ${t('listen')}</button>
+            <div style="margin:14px 0;padding:10px;border-radius:12px;background:var(--surface-2);font-size:13px;">
+              <strong>Порядок черт:</strong> ${selectedChar.rule}
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="charPad" width="240" height="240"></canvas>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;">
+              <button class="btn btn-secondary btn-sm" onclick="clearCharPad()">${t('clear')}</button>
+              <button class="btn btn-outline btn-sm" onclick="undoCharPad()">${t('undo')}</button>
+            </div>
+            <div style="margin-top:14px;font-size:13px;color:var(--text-secondary);">
+              <strong>Пример:</strong> <span class="zh">${selectedChar.ex}</span> (${selectedChar.exP}) — ${selectedChar.exRu}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let padPaths = [];
+    let drawing = false;
+    function initCharCanvas() {
+      const canvas = document.getElementById('charPad');
+      if (!canvas) return;
+      padPaths = [];
+      drawPadGrid();
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: (pt.clientX - r.left) * (canvas.width / r.width), y: (pt.clientY - r.top) * (canvas.height / r.height) };
+      };
+      const start = (e) => { e.preventDefault(); drawing = true; padPaths.push([getPos(e)]); };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        padPaths[padPaths.length - 1].push(getPos(e));
+        drawPadGrid();
+      };
+      const end = () => { drawing = false; };
+      canvas.onmousedown = start; canvas.onmousemove = move; window.onmouseup = end;
+      canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = end;
+    }
+    function drawPadGrid() {
+      const canvas = document.getElementById('charPad');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // 米字格 guides
+      ctx.strokeStyle = 'rgba(220,38,38,0.22)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(120, 0); ctx.lineTo(120, 240);
+      ctx.moveTo(0, 120); ctx.lineTo(240, 120);
+      ctx.moveTo(0, 0); ctx.lineTo(240, 240);
+      ctx.moveTo(240, 0); ctx.lineTo(0, 240);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Ghost glyph
+      ctx.fillStyle = state.theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(17,17,17,0.09)';
+      ctx.font = 'bold 170px "Noto Sans SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(selectedChar.c, 120, 126);
+      // User strokes
+      ctx.strokeStyle = state.theme === 'dark' ? '#FFFFFF' : '#111111';
+      ctx.lineWidth = 9;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      padPaths.forEach(path => {
+        if (path.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(path[0].x, path[0].y);
+        path.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+      });
+    }
+    function clearCharPad() { padPaths = []; drawPadGrid(); }
+    function undoCharPad() { padPaths.pop(); drawPadGrid(); }
+
+    // ---------------- 6. PRONUNCIATION ----------------
+    function viewPronunciation() {
+      return `
+        <div class="page-header">
+          <div><h1 class="page-title">${t('nav_pronunciation')}</h1><p class="page-sub">Пиньинь, инициали, финали, 4 тона + нейтральный, тренажёры слуха</p></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="margin:0 0 12px;">Четыре тона и нейтральный тон</h3>
+          <div class="grid grid-5" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+            ${TONES.map(tn => `
+              <div style="border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;cursor:pointer;" onclick="speak('${tn.word}','zh-CN',0.8)">
+                <svg viewBox="0 0 100 100" width="64" height="64">
+                  <path d="${tn.path}" stroke="var(--accent)" stroke-width="6" fill="${tn.dot?'var(--accent)':'none'}" stroke-linecap="round"/>
+                </svg>
+                <div style="font-size:20px;font-weight:800;">${tn.mark}</div>
+                <div class="zh" style="font-size:15px;">${tn.word} (${loc(tn.meaning)})</div>
+                <div style="font-size:11px;color:var(--text-muted);">${tn.desc}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:16px;">
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Инициали (声母)</h3>
+            <div class="pinyin-grid">${INITIALS.map(i => `<button class="pinyin-tile" onclick="speak('${i}','zh-CN',0.8)">${i}</button>`).join('')}</div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Финали (韵母)</h3>
+            <div class="pinyin-grid">${FINALS.map(f => `<button class="pinyin-tile" onclick="speak('${f}','zh-CN',0.8)">${f}</button>`).join('')}</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;">🎧 Тренажёр распознавания тонов</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button class="btn btn-primary" onclick="playToneQuiz()">🔊 Проиграть слог</button>
+            ${[1,2,3,4,5].map(n => `<button class="btn btn-secondary btn-sm" onclick="guessTone(${n})">Тон ${n===5?'нейтр.':n}</button>`).join('')}
+          </div>
+          <div id="toneQuizFb" style="margin-top:10px;font-weight:600;"></div>
+        </div>
+      `;
+    }
+    function playToneQuiz() {
+      toneQuizCurrent = TONES[Math.floor(Math.random() * TONES.length)];
+      speak(toneQuizCurrent.word, 'zh-CN', 0.75);
+      document.getElementById('toneQuizFb').textContent = 'Слушайте внимательно и выберите тон...';
+    }
+    function guessTone(n) {
+      const fb = document.getElementById('toneQuizFb');
+      if (n === toneQuizCurrent.num) {
+        fb.style.color = 'var(--success)';
+        fb.textContent = `✓ Верно! Это ${toneQuizCurrent.mark} (${toneQuizCurrent.word} — ${loc(toneQuizCurrent.meaning)}). +10 XP`;
+        addXP(10, 'Тренажёр тонов');
+      } else {
+        fb.style.color = 'var(--accent)';
+        fb.textContent = `✕ Нет, это тон ${toneQuizCurrent.num}: ${toneQuizCurrent.mark} (${toneQuizCurrent.word}).`;
+      }
+    }
+
+    // ---------------- 7. FLASHCARDS (SM-2) ----------------
+    function getFlashDeckCards() {
+      let cards = CHARACTERS;
+      if (flashDeck === 'fav') cards = CHARACTERS.filter(c => state.favoritesZhWords.includes(c.c));
+      else if (flashDeck !== 'all') cards = CHARACTERS.filter(c => c.hsk === Number(flashDeck));
+      return cards.length ? cards : CHARACTERS;
+    }
+    function viewFlashcards() {
+      const deck = getFlashDeckCards();
+      const card = deck[flashIndex % deck.length];
+      const isFav = state.favoritesZhWords.includes(card.c);
+      const sr = state.flashcards[card.c] || { interval: 0, reps: 0 };
+      return `
+        <div class="page-header">
+          <div><h1 class="page-title">${t('nav_flashcards')}</h1><p class="page-sub">3D-карточки с интервальным повторением (SM-2)</p></div>
+        </div>
+        <div class="pill-row" style="margin-bottom:18px;">
+          <button class="pill ${flashDeck==='all'?'active':''}" onclick="flashDeck='all';flashIndex=0;flashFlipped=false;renderPage()">Все (${CHARACTERS.length})</button>
+          <button class="pill ${flashDeck==='fav'?'active':''}" onclick="flashDeck='fav';flashIndex=0;flashFlipped=false;renderPage()">★ Избранное</button>
+          ${[1,2,3,4,5,6].map(h => `<button class="pill ${flashDeck===String(h)?'active':''}" onclick="flashDeck='${h}';flashIndex=0;flashFlipped=false;renderPage()">HSK ${h}</button>`).join('')}
+        </div>
+        <div class="flashcard-stage">
+          <div class="flashcard-inner ${flashFlipped?'flipped':''}" onclick="flashFlipped=!flashFlipped;this.classList.toggle('flipped')">
+            <div class="flashcard-face">
+              <span class="badge badge-red" style="position:absolute;top:16px;left:16px;">HSK ${card.hsk}</span>
+              <span class="badge" style="position:absolute;top:16px;right:16px;">Интервал: ${sr.interval} дн.</span>
+              <div class="zh" style="font-size:84px;font-weight:700;">${card.c}</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:8px;">Нажмите, чтобы перевернуть</div>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <div style="font-size:26px;font-weight:800;color:var(--accent);">${card.p}</div>
+              <div style="font-size:20px;font-weight:700;margin:6px 0;">${card.ru}</div>
+              <div style="font-size:15px;color:var(--text-secondary);margin-bottom:12px;">${card.en}</div>
+              <div style="font-size:13.5px;background:var(--surface-2);padding:8px 14px;border-radius:10px;" class="zh">${card.ex} — ${card.exRu}</div>
+              <button class="btn btn-secondary btn-sm" style="margin-top:12px;" onclick="event.stopPropagation();speak('${card.c}','zh-CN')">🔊 ${t('listen')}</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+          <button class="btn btn-danger" onclick="rateFlashcard('${card.c}','again')">${t('dont_know')}</button>
+          <button class="btn btn-secondary" onclick="rateFlashcard('${card.c}','later')">${t('later')}</button>
+          <button class="btn btn-success" onclick="rateFlashcard('${card.c}','good')">${t('know')} (+5 XP)</button>
+          <button class="btn btn-outline" onclick="toggleFavWord('${card.c}')">${isFav?'★ '+t('saved_fav'):'☆ '+t('save_fav')}</button>
+        </div>
+        <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--text-muted);">Карточка ${(flashIndex % deck.length) + 1} из ${deck.length}</div>
+      `;
+    }
+    function rateFlashcard(word, rating) {
+      const sr = state.flashcards[word] || { ease: 2.5, interval: 0, reps: 0 };
+      if (rating === 'again') { sr.interval = 0; sr.reps = 0; }
+      else if (rating === 'later') { sr.interval = 1; sr.reps += 1; }
+      else { sr.interval = sr.reps === 0 ? 2 : Math.round(sr.interval * sr.ease); sr.reps += 1; addXP(5, 'Карточка изучена'); }
+      sr.nextReview = Date.now() + sr.interval * 86400000;
+      state.flashcards[word] = sr;
+      saveState();
+      flashFlipped = false;
+      flashIndex += 1;
+      renderPage();
+    }
+
+    // ---------------- 8. HSK EXAMS ----------------
+    function viewHskExams() {
+      if (activeExam && activeExam.kind === 'zh') return renderActiveExam();
+      return `
+        <div class="page-header">
+          <div><h1 class="page-title">${t('nav_hsk_exams')}</h1><p class="page-sub">Тренировочные экзамены с таймером, подсчётом баллов и разбором ошибок</p></div>
+        </div>
+        <div class="card" style="margin-bottom:18px;border-left:4px solid var(--accent);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <h3 style="margin:0 0 4px;">🎯 ${t('placement_test')} HSK</h3>
+            <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">Определите ваш текущий уровень китайского языка (HSK 1–9).</p>
+          </div>
+          <button class="btn btn-primary" onclick="startHskExam('placement')">Начать тест</button>
+        </div>
+        <div class="grid grid-4">
+          ${[1,2,3,4,5,6,7].map(l => `
+            <div class="card">
+              <span class="badge badge-red">HSK ${l===7?'7–9':l}</span>
+              <h4 style="margin:10px 0 6px;">Экзамен HSK ${l===7?'7–9':l}</h4>
+              <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;">Аудирование, чтение, иероглифы, грамматика</p>
+              <button class="btn btn-primary btn-sm" onclick="startHskExam(${l})">Запустить</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function startHskExam(level) {
+      const qs = getHskExamQuestions(level);
+      if (activeExam && activeExam.timerId) clearInterval(activeExam.timerId);
+      activeExam = {
+        kind: 'zh',
+        level,
+        title: level === 'placement' ? 'HSK Placement Test' : `HSK ${level===7?'7–9':level} Practice Exam`,
+        questions: qs,
+        answers: {},
+        flagged: {},
+        idx: 0,
+        secsLeft: qs.length * 60,
+        finished: false,
+        timerId: setInterval(() => {
+          if (!activeExam || activeExam.finished) return;
+          activeExam.secsLeft = Math.max(0, activeExam.secsLeft - 1);
+          const el = document.getElementById('examTimer');
+          if (el) el.textContent = formatTime(activeExam.secsLeft);
+          if (activeExam.secsLeft === 0) finishExam();
+        }, 1000)
+      };
+      renderPage();
+    }
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+    }
+
+    function renderActiveExam() {
+      const ex = activeExam;
+      if (ex.finished) {
+        let correct = 0;
+        ex.questions.forEach((q, i) => { if (ex.answers[i] === q.a) correct++; });
+        const pct = Math.round((correct / ex.questions.length) * 100);
+        return `
+          <div class="card">
+            <h2 style="margin-top:0;">Результаты: ${ex.title}</h2>
+            <div style="font-size:40px;font-weight:800;color:${pct>=60?'var(--success)':'var(--accent)'};" class="tabular">${pct}% (${correct} / ${ex.questions.length})</div>
+            <p style="color:var(--text-secondary);">${pct>=60?'Отличный результат! Продолжайте в том же духе.':'Рекомендуем повторить ошибки и пройти уроки данного уровня.'}</p>
+            <div style="margin:18px 0;">
+              ${ex.questions.map((q, i) => {
+                const ok = ex.answers[i] === q.a;
+                return `<div class="card" style="margin-bottom:8px;background:${ok?'var(--success-soft)':'var(--accent-soft)'};border-color:transparent;">
+                  <div style="font-weight:700;">${ok?'✓':'✕'} ${loc(q.q)}</div>
+                  <div style="font-size:13px;">Правильный ответ: <strong>${q.opts[q.a]}</strong> · ${q.exp||''}</div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="${ex.kind==='zh'?`startHskExam('${ex.level}')`:`startEnExam('${ex.level}')`}">${t('retake_exam')}</button>
+              <button class="btn btn-secondary" onclick="activeExam=null;renderPage()">К списку экзаменов</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const q = ex.questions[ex.idx];
+      return `
+        <div class="page-header">
+          <div><h1 class="page-title">${ex.title}</h1></div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span class="badge badge-red tabular" style="font-size:14px;padding:6px 12px;">⏱ <span id="examTimer">${formatTime(ex.secsLeft)}</span></span>
+            <button class="btn btn-primary btn-sm" onclick="finishExam()">${t('submit_exam')}</button>
+          </div>
+        </div>
+        <div class="grid grid-3" style="grid-template-columns:2.2fr 1fr;">
+          <div class="card">
+            <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">Вопрос ${ex.idx+1} из ${ex.questions.length}</div>
+            ${q.audio ? `<button class="btn btn-secondary btn-sm" style="margin-bottom:12px;" onclick="speak('${q.audio}','zh-CN',0.85)">🔊 Прослушать аудио</button>` : ''}
+            <h3 style="margin:0 0 14px;">${loc(q.q)}</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${q.opts.map((o, oi) => `
+                <button class="btn ${ex.answers[ex.idx]===oi?'btn-primary':'btn-secondary'}" style="justify-content:flex-start;" onclick="activeExam.answers[${ex.idx}]=${oi};renderPage()">${String.fromCharCode(65+oi)}. ${o}</button>
+              `).join('')}
+            </div>
+            <div style="margin-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-secondary btn-sm" ${ex.idx===0?'disabled':''} onclick="activeExam.idx--;renderPage()">← Назад</button>
+              <button class="btn btn-outline btn-sm" onclick="activeExam.flagged[${ex.idx}]=!activeExam.flagged[${ex.idx}];renderPage()">🚩 Отметить</button>
+              <button class="btn btn-primary btn-sm" onclick="if(activeExam.idx<activeExam.questions.length-1){activeExam.idx++;renderPage();}else{finishExam();}">Далее →</button>
+            </div>
+          </div>
+          <div class="card">
+            <h4 style="margin:0 0 10px;">Навигация</h4>
+            <div class="q-num-grid">
+              ${ex.questions.map((_, i) => `<button class="q-num ${i===ex.idx?'current':(ex.answers[i]!==undefined?'answered':'')} ${ex.flagged[i]?'flagged':''}" onclick="activeExam.idx=${i};renderPage()">${i+1}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function finishExam() {
+      if (!activeExam) return;
+      clearInterval(activeExam.timerId);
+      activeExam.finished = true;
+      let correct = 0;
+      activeExam.questions.forEach((q, i) => {
+        if (activeExam.answers[i] === q.a) correct++;
+        else if (activeExam.kind === 'zh') state.mistakesZh.push({ prompt: loc(q.q), answer: q.opts[q.a], explanation: q.exp || '', source: activeExam.title });
+      });
+      const pct = Math.round((correct / activeExam.questions.length) * 100);
+      const record = { date: todayISO(), title: activeExam.title, percent: pct, score: `${correct}/${activeExam.questions.length}` };
+      if (activeExam.kind === 'en') {
+        state.englishExamHistory.unshift(record);
+        addXP(30, `English Exam: ${pct}%`, true);
+      } else {
+        state.hskExamHistory.unshift(record);
+        addXP(30, `HSK Exam: ${pct}%`, false);
+      }
+      saveState();
+      renderPage();
+    }
+
+    // ---------------- 9. ENGLISH ACADEMY (INDEPENDENT CEFR A1–C2) ----------------
+    function viewEnglishAcademy() {
+      const profile = CEFR_PROFILES.find(p => p.id === state.englishProfile) || CEFR_PROFILES[0];
+      const lessons = EN_LESSONS.filter(l => l.lvl === state.englishProfile);
+      const lesson = lessons.find(l => l.id === enSelectedLessonId) || lessons[0];
+      const done = state.englishCompletedLessons.includes(lesson.id);
+
+      return `
+        <div class="page-header">
+          <div>
+            <span class="badge badge-blue">English Academy · Независимый модуль</span>
+            <h1 class="page-title" style="margin-top:6px;">${t('nav_english')} — ${profile.name}</h1>
+            <p class="page-sub">Отдельный прогресс · English XP: <strong>${state.englishXp}</strong></p>
+          </div>
+          <button class="btn btn-en btn-sm" onclick="navigate('english-exams')">English Exams →</button>
+        </div>
+
+        <div class="grid grid-3" style="margin-bottom:18px;">
+          ${CEFR_PROFILES.map(p => `
+            <div class="card clickable" style="${p.id===state.englishProfile?'border-color:var(--en-accent);background:var(--en-soft);':''}" onclick="state.englishProfile='${p.id}';enSelectedLessonId=(EN_LESSONS.find(x=>x.lvl==='${p.id}')||EN_LESSONS[0]).id;saveState();renderPage()">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="badge badge-blue">${p.id}</span>
+                <span style="font-size:11.5px;color:var(--text-muted);">${p.words} слов</span>
+              </div>
+              <h4 style="margin:8px 0 4px;">${p.name}</h4>
+              <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">${loc(p.desc)}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <div class="pill-row">
+              ${lessons.map((l, i) => `<button class="pill en ${l.id===lesson.id?'active':''}" onclick="enSelectedLessonId='${l.id}';renderPage()">${i+1}. ${l.title}</button>`).join('')}
+            </div>
+            <button class="btn btn-sm ${done?'btn-success':'btn-en'}" onclick="completeEnLesson('${lesson.id}')">${done?'✓ Completed':'Mark Complete (+20 XP)'}</button>
+          </div>
+
+          <div class="tabs">
+            ${[['lessons','Lesson & Grammar'],['vocab','Vocabulary'],['reading','Reading & Quiz'],['writing','Writing']].map(([id,lbl]) =>
+              `<button class="tab-btn en ${enActiveTab===id?'active':''}" onclick="enActiveTab='${id}';renderPage()">${lbl}</button>`
+            ).join('')}
+          </div>
+
+          ${enActiveTab === 'lessons' ? `
+            <h3>${lesson.title}</h3>
+            <div class="card" style="background:var(--en-soft);border-color:transparent;">
+              <strong>Grammar Focus:</strong> ${lesson.grammar}
+            </div>
+          ` : enActiveTab === 'vocab' ? `
+            <div class="table-wrap"><table><thead><tr><th>Word</th><th>IPA</th><th>RU</th><th>中文</th><th></th></tr></thead><tbody>
+              ${lesson.vocab.map(v => `<tr>
+                <td><strong>${v[0]}</strong></td><td>${v[1]}</td><td>${v[2]}</td><td class="zh">${v[3]}</td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm btn-secondary" onclick="speak('${v[0]}','en-US')">🔊</button>
+                  <button class="btn btn-sm btn-outline" onclick="toggleEnFavWord('${v[0]}')">${state.englishFavoritesWords.includes(v[0])?'★':'☆'}</button>
+                </td>
+              </tr>`).join('')}
+            </tbody></table></div>
+          ` : enActiveTab === 'reading' ? `
+            <div class="card" style="background:var(--surface-2);margin-bottom:12px;">
+              <p style="font-size:15px;margin-top:0;">${lesson.reading}</p>
+              <button class="btn btn-sm btn-secondary" onclick="speak('${lesson.reading.replace(/'/g,'')}','en-US')">🔊 Listen Passage</button>
+            </div>
+            <div style="font-weight:700;margin-bottom:8px;">${lesson.q}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${lesson.opts.map((o, i) => `<button class="btn btn-secondary btn-sm" onclick="showToast('${i===lesson.a?'✓ Correct! +10 XP':'✕ Try again'}');${i===lesson.a?"addXP(10,'English Reading',true);":''}">${o}</button>`).join('')}
+            </div>
+          ` : `
+            <p style="font-weight:600;">${lesson.writing}</p>
+            <textarea rows="4" placeholder="Write your answer here..." oninput="document.getElementById('enWc').textContent=this.value.trim()?this.value.trim().split(/\\s+/).length:0"></textarea>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:6px;">Words: <span id="enWc">0</span></div>
+          `}
+        </div>
+      `;
+    }
+    function completeEnLesson(id) {
+      if (!state.englishCompletedLessons.includes(id)) {
+        state.englishCompletedLessons.push(id);
+        addXP(20, `English lesson (${id})`, true);
+      }
+      showToast('✓ English lesson completed! +20 XP');
+      renderPage();
+    }
+    function toggleEnFavWord(w) {
+      const i = state.englishFavoritesWords.indexOf(w);
+      if (i >= 0) state.englishFavoritesWords.splice(i, 1); else state.englishFavoritesWords.push(w);
+      saveState(); renderPage();
+    }
+
+    // ---------------- 10. ENGLISH EXAMS ----------------
+    function viewEnglishExams() {
+      if (activeExam && activeExam.kind === 'en') return renderActiveExam();
+      return `
+        <div class="page-header">
+          <div><h1 class="page-title">${t('nav_english_exams')}</h1><p class="page-sub">Независимые экзамены CEFR A1–C2 + тест определения уровня</p></div>
+        </div>
+        <div class="card" style="margin-bottom:18px;border-left:4px solid var(--en-accent);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <h3 style="margin:0 0 4px;">🎯 English Placement Test (A1–C2)</h3>
+            <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">Определите ваш уровень английского языка.</p>
+          </div>
+          <button class="btn btn-en" onclick="startEnExam('placement')">Start Placement Test</button>
+        </div>
+        <div class="grid grid-3">
+          ${CEFR_PROFILES.map(p => `
+            <div class="card">
+              <span class="badge badge-blue">${p.id}</span>
+              <h4 style="margin:8px 0;">${p.name}</h4>
+              <button class="btn btn-en btn-sm" onclick="startEnExam('${p.id}')">Start ${p.id} Exam</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function startEnExam(level) {
+      const qs = (level === 'placement' ? EN_EXAM_BANK.placement : EN_EXAM_BANK.placement.slice(0, 4)).map(x => ({ q: x.q, opts: x.opts, a: x.a, exp: x.exp }));
+      if (activeExam && activeExam.timerId) clearInterval(activeExam.timerId);
+      activeExam = {
+        kind: 'en',
+        level,
+        title: level === 'placement' ? 'English Placement Test' : `English ${level} Exam`,
+        questions: qs,
+        answers: {},
+        flagged: {},
+        idx: 0,
+        secsLeft: qs.length * 60,
+        finished: false,
+        timerId: setInterval(() => {
+          if (!activeExam || activeExam.finished) return;
+          activeExam.secsLeft = Math.max(0, activeExam.secsLeft - 1);
+          const el = document.getElementById('examTimer');
+          if (el) el.textContent = formatTime(activeExam.secsLeft);
+          if (activeExam.secsLeft === 0) finishExam();
+        }, 1000)
+      };
+      renderPage();
+    }
+
+    // ---------------- 11. STUDY PLAN ----------------
+    function viewStudyPlan() {
+      const sp = state.studyPlan;
+      const daysLeft = Math.max(1, Math.round((new Date(sp.examDate) - new Date()) / 86400000));
+      const tasks = [
+        { id: 't1', label: `Пройти 1 урок HSK ${state.activeHskLevel} (${sp.dailyMin} мин)` },
+        { id: 't2', label: `Выучить ${sp.newWords} новых слов по карточкам` },
+        { id: 't3', label: 'Тренировка тонов и аудирования (5 мин)' },
+        ...(sp.includeEnglish ? [{ id: 't4', label: `English Academy (${state.englishProfile}): 1 урок` }] : [])
+      ];
+      return `
+        <div class="page-header"><div><h1 class="page-title">${t('nav_study_plan')}</h1><p class="page-sub">Персональная программа подготовки к экзамену</p></div></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Настройки плана</h3>
+            <div style="display:grid;gap:12px;">
+              <label>Текущий уровень HSK <select onchange="state.studyPlan.currentLevel=+this.value;saveState();renderPage()">${[0,1,2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${sp.currentLevel===n?'selected':''}>${n===0?'С нуля':`HSK ${n}`}</option>`).join('')}</select></label>
+              <label>Целевой уровень HSK <select onchange="state.studyPlan.targetLevel=+this.value;saveState();renderPage()">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}" ${sp.targetLevel===n?'selected':''}>HSK ${n}</option>`).join('')}</select></label>
+              <label>Дата экзамена <input type="date" value="${sp.examDate}" onchange="state.studyPlan.examDate=this.value;saveState();renderPage()" /></label>
+              <label>Минут в день (${sp.dailyMin}) <input type="range" min="10" max="180" value="${sp.dailyMin}" oninput="state.studyPlan.dailyMin=+this.value;saveState();renderPage()" /></label>
+              <label>Новых слов в день (${sp.newWords}) <input type="range" min="5" max="50" value="${sp.newWords}" oninput="state.studyPlan.newWords=+this.value;saveState();renderPage()" /></label>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">План на сегодня</h3>
+            <div class="badge badge-red" style="margin-bottom:12px;">До экзамена: ${daysLeft} дн. · Интенсивность: ${sp.dailyMin>=60?'Высокая':'Сбалансированная'}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${tasks.map(tk => {
+                const checked = !!sp.doneTasks[tk.id];
+                return `<label style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--surface-2);cursor:pointer;">
+                  <input type="checkbox" style="width:18px;height:18px;" ${checked?'checked':''} onchange="state.studyPlan.doneTasks['${tk.id}']=this.checked;if(this.checked)addXP(10,'Задача плана');saveState();" />
+                  <span style="${checked?'text-decoration:line-through;color:var(--text-muted);':''}">${tk.label}</span>
+                </label>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 12. MY PROGRESS ----------------
+    function viewProgress() {
+      return `
+        <div class="page-header"><div><h1 class="page-title">${t('nav_progress')}</h1><p class="page-sub">Личный кабинет, графики и история (раздельно Chinese и English)</p></div></div>
+        <div class="grid grid-2" style="margin-bottom:16px;">
+          <div class="card">
+            <h3 style="margin-top:0;">🇨🇳 Китайский (HSK)</h3>
+            <p style="font-size:14px;">XP: <strong>${state.xp}</strong> · Уроки: <strong>${state.completedLessons.length}/${ZH_LESSONS.length}</strong> · Экзаменов: <strong>${state.hskExamHistory.length}</strong></p>
+            <canvas id="chartZh" width="420" height="160" style="width:100%;height:auto;"></canvas>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">🇬🇧 Английский (${state.englishProfile})</h3>
+            <p style="font-size:14px;">English XP: <strong>${state.englishXp}</strong> · Уроки: <strong>${state.englishCompletedLessons.length}/${EN_LESSONS.length}</strong> · Экзаменов: <strong>${state.englishExamHistory.length}</strong></p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+              <div>HSK Progress (${Math.round(state.completedLessons.length/ZH_LESSONS.length*100)}%)<div class="progress-track"><div class="progress-fill" style="width:${Math.round(state.completedLessons.length/ZH_LESSONS.length*100)}%"></div></div></div>
+              <div>English Progress (${Math.round(state.englishCompletedLessons.length/EN_LESSONS.length*100)}%)<div class="progress-track"><div class="progress-fill blue" style="width:${Math.round(state.englishCompletedLessons.length/EN_LESSONS.length*100)}%"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">История экзаменов</h3>
+          <div class="table-wrap"><table><thead><tr><th>Язык</th><th>Дата</th><th>Экзамен</th><th>Результат</th></tr></thead><tbody>
+            ${[...state.hskExamHistory.map(e=>({...e,l:'ZH'})), ...state.englishExamHistory.map(e=>({...e,l:'EN'}))].map(e => `<tr><td><span class="badge ${e.l==='ZH'?'badge-red':'badge-blue'}">${e.l}</span></td><td>${e.date}</td><td>${e.title}</td><td><strong>${e.percent}%</strong> (${e.score})</td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--text-muted);">Пока нет завершённых экзаменов.</td></tr>'}
+          </tbody></table></div>
+        </div>
+      `;
+    }
+    function drawProgressCharts() {
+      const c = document.getElementById('chartZh');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const data = [15, 25, 20, 35, 30, 45, state.todayMin || 15];
+      const labels = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+      const max = Math.max(...data, 40);
+      data.forEach((v, i) => {
+        const x = 24 + i * 56;
+        const h = (v / max) * 100;
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath();
+        ctx.roundRect(x, 125 - h, 32, h, 8);
+        ctx.fill();
+        ctx.fillStyle = state.theme === 'dark' ? '#CBD5E1' : '#52525B';
+        ctx.font = '12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[i], x + 16, 146);
+      });
+    }
+
+    // ---------------- 13. FAVORITES ----------------
+    function viewFavorites() {
+      return `
+        <div class="page-header"><div><h1 class="page-title">${t('nav_favorites')}</h1><p class="page-sub">Сохранённые слова, иероглифы и уроки</p></div></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">🇨🇳 Китайские слова (${state.favoritesZhWords.length})</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${state.favoritesZhWords.map(w => `<span class="badge badge-red" style="font-size:14px;padding:6px 12px;"><span class="zh">${w}</span> <button style="border:none;background:none;cursor:pointer;color:inherit;" onclick="speak('${w}','zh-CN')">🔊</button> <button style="border:none;background:none;cursor:pointer;color:inherit;" onclick="toggleFavWord('${w}')">✕</button></span>`).join('') || '<span style="color:var(--text-muted);">Пусто</span>'}
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">🇬🇧 Английские слова (${state.englishFavoritesWords.length})</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${state.englishFavoritesWords.map(w => `<span class="badge badge-blue" style="font-size:14px;padding:6px 12px;">${w} <button style="border:none;background:none;cursor:pointer;color:inherit;" onclick="speak('${w}','en-US')">🔊</button> <button style="border:none;background:none;cursor:pointer;color:inherit;" onclick="toggleEnFavWord('${w}')">✕</button></span>`).join('') || '<span style="color:var(--text-muted);">Пусто</span>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 14. SETTINGS ----------------
+    function viewSettings() {
+      return `
+        <div class="page-header"><div><h1 class="page-title">${t('nav_settings')}</h1><p class="page-sub">Язык, тема, профиль, уведомления и сброс данных</p></div></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Профиль и предпочтения</h3>
+            <div style="display:grid;gap:12px;">
+              <label>Имя пользователя <input type="text" value="${state.userName}" onchange="state.userName=this.value||'Студент';saveState();" /></label>
+              <label>Скорость речи (${state.speechRate}x) <select onchange="state.speechRate=+this.value;saveState()"><option value="0.7" ${state.speechRate===0.7?'selected':''}>0.7x (медленно)</option><option value="0.9" ${state.speechRate===0.9?'selected':''}>0.9x (норма)</option><option value="1.0" ${state.speechRate===1.0?'selected':''}>1.0x (быстро)</option></select></label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" style="width:18px;height:18px;" ${state.unlimitedMode?'checked':''} onchange="state.unlimitedMode=this.checked;saveState();" /> ${t('unlimited_mode')}</label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" style="width:18px;height:18px;" ${state.notifications?'checked':''} onchange="state.notifications=this.checked;saveState();" /> ${t('notifications')}</label>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Данные и авторство</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn btn-secondary" onclick="exportBackup()">⬇ Экспорт прогресса (JSON)</button>
+              <button class="btn btn-outline" onclick="openCopyrightModal()">© ${t('copyright_modal_title')} — Тимур Оч</button>
+              <button class="btn btn-danger" onclick="openResetModal()">🗑 ${t('reset_progress')}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openMistakesModal() {
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">🛠️ ${t('mistakes_mode')}</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        ${state.mistakesZh.length ? state.mistakesZh.slice(0, 12).map(m => `
+          <div class="card" style="margin-bottom:8px;background:var(--accent-soft);border-color:transparent;">
+            <div style="font-weight:700;">${m.prompt}</div>
+            <div style="font-size:13px;">Ответ: <strong>${m.answer}</strong> · ${m.explanation}</div>
+          </div>
+        `).join('') : '<p style="color:var(--text-muted);">Ошибок пока нет! Отличная работа.</p>'}
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          ${state.mistakesZh.length?`<button class="btn btn-secondary" onclick="state.mistakesZh=[];saveState();closeModal();renderPage()">Очистить</button>`:''}
+          <button class="btn btn-primary" onclick="closeModal()">OK</button>
+        </div>
+      `);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hsk-academy-backup.json';
+      a.click();
+    }
+
+    function openResetModal() {
+      openModal(`
+        <h3 style="margin-top:0;">${t('reset_progress')}</h3>
+        <p style="color:var(--text-secondary);">Выберите, что именно вы хотите сбросить. Действие необратимо.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+          <button class="btn btn-danger" onclick="localStorage.removeItem(STORAGE_KEY);state=loadState();closeModal();updateTopBar();renderPage();showToast('Прогресс сброшен');">Сбросить всё</button>
+        </div>
+      `);
+    }
+
+    // ---------------- INIT ----------------
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTopBar();
+      renderSidebar();
+      renderPage();
+      initGlobalSearch();
+      attachCopyGuard('brandBanner');
+      attachCopyGuard('copyrightBanner');
+    });
+  </script>
+</body>
+</html>
+```
